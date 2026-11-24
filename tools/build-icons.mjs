@@ -10,7 +10,7 @@ const names = [
   'arrow-right', 'sliders-horizontal', 'ticket', 'key-round', 'file-text', 'inbox', 'check',
   'arrow-left', 'sun', 'moon', 'layout-grid', 'circle-alert', 'eye', 'pencil', 'trash-2', 'download',
   'upload', 'refresh-cw', 'info', 'triangle-alert', 'list-checks', 'archive',
-  'arrow-left-right', 'star', 'users'
+  'arrow-left-right', 'star', 'phone', 'mail'
 ];
 
 const out = names.map((n) => {

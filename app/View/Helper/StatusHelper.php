@@ -7,7 +7,8 @@ App::uses('AppHelper', 'View/Helper');
  *   progress (amber)  En cours / En attente
  *   ok       (green)  Validé / Émis / Confirmé / Acceptée
  *   danger   (red)    Refusée / Annulé
- *   muted    (grey)   Passé / unknown
+ *   info     (blue)   Checkin (logé)
+ *   muted    (grey)   Passé / Checkout / unknown
  * Tolerates damaged DB values such as "Valid??".
  */
 class StatusHelper extends AppHelper
@@ -71,6 +72,12 @@ class StatusHelper extends AppHelper
 		}
 		if (strpos($key, 'annul') === 0) {
 			return array('danger', 'ban', 'Annul&eacute;');
+		}
+		if (strpos($key, 'checkin') === 0) {
+			return array('info', 'house', 'Arriv&eacute;');
+		}
+		if (strpos($key, 'checkout') === 0) {
+			return array('muted', 'log-out', 'Parti');
 		}
 		if (strpos($key, 'pass') === 0) {
 			return array('muted', 'calendar-x', 'Pass&eacute;');

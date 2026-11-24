@@ -95,7 +95,7 @@ $upload = function ($name, $id, $title, $hint, $required = true) use ($alert) {
 						</div>
 						<div class="ui-field" data-required>
 							<label for="is-tel">Téléphone du chauffeur</label>
-							<div class="ui-input-ico"><?php echo $this->Icon->svg('bell'); ?><?php echo $this->Form->text('tel_transfer', array('id' => 'is-tel', 'type' => 'tel', 'inputmode' => 'tel', 'autocomplete' => 'off', 'placeholder' => '06 …')); ?></div>
+							<div class="ui-input-ico"><?php echo $this->Icon->svg('phone'); ?><?php echo $this->Form->text('tel_transfer', array('id' => 'is-tel', 'type' => 'tel', 'inputmode' => 'tel', 'autocomplete' => 'off', 'placeholder' => '06 …')); ?></div>
 							<p class="ui-field__error"><?php echo $alert; ?>Indiquez le téléphone du chauffeur.</p>
 						</div>
 					</div>

@@ -60,3 +60,4 @@ body.app {
   @view-transition { navigation: none; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+[tabindex="-1"]:focus { outline: none; }

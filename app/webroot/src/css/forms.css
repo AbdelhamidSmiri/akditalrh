@@ -127,7 +127,7 @@
 /* Choice cards (hotel / room) */
 .ui-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-3); }
 .ui-choice { position: relative; display: block; cursor: pointer; }
-.ui-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.ui-choice input { position: absolute !important; inset: 0 auto auto 0; width: 1px !important; height: 1px !important; margin: 0 !important; opacity: 0; pointer-events: none; }
 .ui-choice__card {
   display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface);
   transition: border-color var(--t-fast), box-shadow var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out);
@@ -224,3 +224,15 @@
 }
 .ui-field input::placeholder, .ui-field textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ui-panel__body + .ui-panel__head { border-top: 1px solid var(--line); }
+
+/* Big segmented choice (radio) */
+.ui-seg--big { margin: 0; padding: 4px; grid-template-columns: repeat(2, 1fr); border-radius: 12px; }
+.ui-seg--big label { position: relative; margin: 0; cursor: pointer; }
+.ui-seg--big input { position: absolute; opacity: 0; pointer-events: none; }
+.ui-seg--big span { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 9px; font: 600 var(--fs-14)/1 var(--font-ui); color: var(--ink-3); transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast); }
+.ui-seg--big input:checked + span { background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 3px rgba(17, 26, 51, .14); }
+.ui-seg--big input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ui-field.is-invalid .ui-seg--big { border-color: var(--danger); }
+.ui-choice .occ__beds { margin-top: 6px; }
+.ui-choice .occ__beds .bed { width: 24px; height: 20px; }
+.ui-choice .occ__beds .ui-ico { width: 13px; height: 13px; }

@@ -43,6 +43,7 @@
 .ui-tag--ok { background: var(--ok-soft); color: var(--ok); }
 .ui-tag--danger { background: var(--danger-soft); color: var(--danger); }
 .ui-tag--muted { background: var(--muted-soft); color: var(--ink-3); }
+.ui-tag--info { background: var(--info-soft); color: var(--info); }
 .ui-tag--solid { background: var(--accent-fill); color: #fff; }
 .ui-tag--ink { background: var(--ink); color: var(--surface); }
 .ui-tag--outline { border-color: var(--accent); color: var(--accent-ink); background: transparent; }

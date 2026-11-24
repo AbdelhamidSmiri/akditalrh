@@ -1,623 +1,247 @@
-<!-- CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<?php
+/**
+ * Affecter un logement: 3-step flow (Séjour → Logement → Bénéficiaire).
+ * Step 2 searches free apartments through BeneficiairesController::recherche() (AJAX, now sent with the CSRF token).
+ * Field names are unchanged; add() is untouched (it saves, emails the beneficiary, then redirects).
+ */
+$this->assign('bodyClass', 'page-form');
+$this->assign('title', 'Affecter un logement');
+$this->set('pageSubtitle', 'Choisissez les dates, un appartement libre, puis renseignez la personne à loger : elle reçoit les conditions par e-mail.');
+$alert = $this->Icon->svg('circle-alert');
+$statuts = array('Stagiaire' => 'Stagiaire', 'Employe' => 'Employé', 'Externe' => 'Externe', 'Nouvelle recrue' => 'Nouvelle recrue', 'Autre' => 'Autre');
+$urls = array(
+	'search' => $this->Html->url(array('controller' => 'beneficiaires', 'action' => 'recherche')),
+	'media' => $this->Html->url(array('controller' => 'media', 'action' => 'serve', 'appartements')),
+	'view' => $this->Html->url(array('controller' => 'appartements', 'action' => 'view')),
+	'sprite' => $this->Icon->spriteUrl(),
+);
+?>
+<div class="ui-flow">
+	<div class="ui-flow__main">
+		<ol class="ui-steps" data-steps-for="housing-form" aria-label="Étapes">
+			<li><span>Séjour</span></li>
+			<li><span>Logement</span></li>
+			<li><span>Bénéficiaire</span></li>
+		</ol>
 
-<!-- JS -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+		<?php echo $this->Form->create('Beneficiaire', array('id' => 'housing-form', 'data-flow' => '', 'novalidate' => true)); ?>
+		<?php echo $this->Form->hidden('appartement_id', array('id' => 'hs-appt')); ?>
 
-<!-- French Locale -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/fr.js"></script>
-
-<style>
-	.title-step {
-		font-size: 22px;
-		font-weight: 600;
-		color: #1e2c5a;
-		margin-bottom: 4px;
-	}
-
-	.content-card .flex {
-		display: flex;
-	}
-
-	.block-content {
-		display: flex;
-		flex-direction: column;
-		width: fit-content;
-		margin-bottom: 18px;
-	}
-
-	.step_2,
-	.step_3 {
-		display: none;
-	}
-
-	.appartement-card {
-		margin-bottom: 20px;
-		border: 2px solid #D0D9FF;
-		border-radius: 15px;
-		transition: all 0.3s ease;
-	}
-
-	.appartement-card:hover {
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-	}
-
-	.appartement-card.selected {
-		border-color: #007bff;
-		box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-	}
-
-
-	.btn-submit {
-		background-color: #28a745;
-		color: white;
-		border: none;
-		padding: 12px 30px;
-		border-radius: 5px;
-		cursor: pointer;
-		font-size: 16px;
-	}
-
-	.btn-submit:hover {
-		background-color: #218838;
-	}
-
-	.loading {
-		text-align: center;
-		padding: 20px;
-		color: #666;
-	}
-
-	.no-results {
-		text-align: center;
-		padding: 20px;
-		color: #999;
-		font-style: italic;
-	}
-
-	.pagin-steps {
-		font-size: 14px;
-		color: #666;
-	}
-
-	.import-span {
-		font-size: 12px;
-		color: #999;
-	}
-</style>
-
-<div class="beneficiaires form">
-	<?php echo $this->Form->create('Beneficiaire'); ?>
-
-	<div class="row justify-content-center">
-		<!-- Step 1: Search Criteria -->
-		<div class="step_1 col-md-8">
-			<h1 class="title-step mb-4">Recherche d'appartements</h1>
-
-
-			<label class="title-section-form">Période d’hébergement</label>
-			<div class="row">
-				<div class='col-md-6 col-sm-12'>
-
-					<div class="has-calendar-icon input text">
-						<?php
-						echo $this->Form->input('date_debut', array(
-							'label' => 'Date d’arrivée prévue',
-							'type' => 'text',
-							'id' => 'date_debut_input',
-							'placeholder' => '',
-							'div' => false,
-						));
-						?>
+		<section class="ui-panel" data-step aria-labelledby="hs-s1">
+			<div class="ui-panel__head">
+				<h2 id="hs-s1">Le séjour</h2>
+				<p>Les dates et le type de logement : nous cherchons ensuite les appartements qui ont une place libre sur toute la période.</p>
+			</div>
+			<div class="ui-panel__body">
+				<div class="ui-grid-2">
+					<div class="ui-field" data-required>
+						<label for="hs-in">Arrivée</label>
+						<?php echo $this->Form->text('date_debut', array('type' => 'date', 'id' => 'hs-in', 'min' => date('Y-m-d'))); ?>
+						<p class="ui-field__error"><?php echo $alert; ?>Choisissez la date d’arrivée.</p>
 					</div>
-					<div class="message">
-						Date estimée de début d’occupation du logement.
-					</div>
-					<div class="message-error date-debut-error">
-						Veuillez choisir une date début d’occupation du logement.
+					<div class="ui-field" data-required>
+						<label for="hs-out">Départ</label>
+						<?php echo $this->Form->text('date_fin', array('type' => 'date', 'id' => 'hs-out', 'min' => date('Y-m-d'))); ?>
+						<p class="ui-field__error"><?php echo $alert; ?><span>Choisissez la date de départ.</span></p>
 					</div>
 				</div>
-
-				<div class='col-md-6 col-sm-12'>
-					<div class="has-calendar-icon input text">
-						<?php
-						echo $this->Form->input('date_fin', array(
-							'label' => 'Date de départ prévue',
-							'type' => 'text',
-							'id' => 'date_fin_input',
-							'placeholder' => '',
-							'div' => false,
-						));
-						?>
+				<p class="ui-alert" id="hs-nights" hidden><?php echo $this->Icon->svg('moon'); ?><span></span></p>
+				<div class="ui-field" data-required>
+					<span class="ui-field__label" id="hs-sex-lbl">Logement réservé aux</span>
+					<div class="ui-seg ui-seg--big" role="radiogroup" aria-labelledby="hs-sex-lbl">
+						<label><input type="radio" name="data[Beneficiaire][sexe]" value="Homme"><span><?php echo $this->Icon->svg('user'); ?> Hommes</span></label>
+						<label><input type="radio" name="data[Beneficiaire][sexe]" value="Femme"><span><?php echo $this->Icon->svg('user'); ?> Femmes</span></label>
 					</div>
-					<div class="message">
-						Date estimée de fin de l’hébergement.
+					<p class="ui-field__error"><?php echo $alert; ?>Indiquez s’il s’agit d’un homme ou d’une femme.</p>
+				</div>
+				<div class="ui-field" data-required>
+					<label for="hs-city">Ville</label>
+					<div class="ui-input-ico"><?php echo $this->Icon->svg('map-pin'); ?>
+						<?php echo $this->Form->select('ville_id', array_map(function ($v) { return mb_convert_case(trim((string)$v), MB_CASE_TITLE, 'UTF-8'); }, $villes), array('id' => 'hs-city', 'empty' => 'Choisissez la ville')); ?>
 					</div>
-					<div class="message-error date-fin-error">
-						Veuillez choisir une date fin.
+					<p class="ui-field__error"><?php echo $alert; ?>Choisissez la ville.</p>
+				</div>
+			</div>
+			<div class="ui-panel__foot">
+				<span class="hint">Étape 1 sur 3</span>
+				<button type="button" class="ui-btn ui-btn--primary" data-next><?php echo $this->Icon->svg('search'); ?> Voir les logements libres</button>
+			</div>
+		</section>
+
+		<section class="ui-panel" data-step aria-labelledby="hs-s2" hidden>
+			<div class="ui-panel__head">
+				<h2 id="hs-s2">Choisissez un logement</h2>
+				<p id="hs-sub">Appartements avec au moins une place libre sur la période.</p>
+			</div>
+			<div class="ui-panel__body">
+				<div class="ui-field" data-required>
+					<span class="sr-only" id="hs-appt-lbl">Appartement</span>
+					<div class="ui-choices" id="hs-results" role="radiogroup" aria-labelledby="hs-appt-lbl"></div>
+					<p class="ui-field__error"><?php echo $alert; ?>Sélectionnez un appartement pour continuer.</p>
+				</div>
+			</div>
+			<div class="ui-panel__foot">
+				<button type="button" class="ui-btn ui-btn--secondary" data-prev><?php echo $this->Icon->svg('arrow-left'); ?> Retour</button>
+				<span class="hint">Étape 2 sur 3</span>
+				<button type="button" class="ui-btn ui-btn--primary" data-next>Continuer <?php echo $this->Icon->svg('arrow-right'); ?></button>
+			</div>
+		</section>
+
+		<section class="ui-panel" data-step aria-labelledby="hs-s3" hidden>
+			<div class="ui-panel__head">
+				<h2 id="hs-s3">La personne à loger</h2>
+				<p>Elle reçoit un e-mail pour accepter les conditions du logement avant son arrivée.</p>
+			</div>
+			<div class="ui-panel__body">
+				<div class="ui-grid-2">
+					<div class="ui-field" data-required>
+						<label for="hs-name">Nom complet</label>
+						<div class="ui-input-ico"><?php echo $this->Icon->svg('user'); ?><?php echo $this->Form->text('nom', array('id' => 'hs-name', 'autocomplete' => 'off', 'placeholder' => 'Prénom et nom')); ?></div>
+						<p class="ui-field__error"><?php echo $alert; ?>Indiquez le nom de la personne.</p>
+					</div>
+					<div class="ui-field" data-required>
+						<label for="hs-status">Profil</label>
+						<?php echo $this->Form->select('status', $statuts, array('id' => 'hs-status', 'empty' => 'Choisissez le profil')); ?>
+						<p class="ui-field__error"><?php echo $alert; ?>Choisissez le profil.</p>
 					</div>
 				</div>
-			</div>
-
-			<div class='col-12'>
-				<?php
-				$sexe = ["Homme" => "Homme", "Femme" => "Femme"];
-				echo $this->Form->input('sexe', array(
-					'placeholder' => '',
-					"options" => $sexe,
-					'empty' => 'Choisissez le sexe'
-				));
-				?>
-				<div class="message">
-					Sélectionnez le sexe de la personne à loger.
+				<div class="ui-grid-2">
+					<div class="ui-field" data-required>
+						<label for="hs-mail">E-mail</label>
+						<div class="ui-input-ico"><?php echo $this->Icon->svg('mail'); ?><?php echo $this->Form->text('mail', array('id' => 'hs-mail', 'type' => 'email', 'inputmode' => 'email', 'autocomplete' => 'off', 'placeholder' => 'prenom.nom@akdital.ma')); ?></div>
+						<p class="ui-field__help">Les conditions du logement sont envoyées à cette adresse.</p>
+						<p class="ui-field__error"><?php echo $alert; ?>Indiquez une adresse e-mail.</p>
+					</div>
+					<div class="ui-field" data-required>
+						<label for="hs-tel">Téléphone</label>
+						<div class="ui-input-ico"><?php echo $this->Icon->svg('phone'); ?><?php echo $this->Form->text('telephone', array('id' => 'hs-tel', 'type' => 'tel', 'inputmode' => 'tel', 'autocomplete' => 'off', 'placeholder' => '06 …')); ?></div>
+						<p class="ui-field__error"><?php echo $alert; ?>Indiquez un numéro de téléphone.</p>
+					</div>
 				</div>
-				<div class="message-error sexe-error">
-					Veuillez sélectionnez le sexe.
+				<div class="ui-field">
+					<label for="hs-site">Site Akdital <span class="opt">(facultatif)</span></label>
+					<div class="ui-input-ico"><?php echo $this->Icon->svg('building-2'); ?>
+						<?php echo $this->Form->select('site_id', $sites, array('id' => 'hs-site', 'empty' => 'Choisissez le site')); ?>
+					</div>
 				</div>
-			</div>
-
-			<div class='col-12'>
-				<?php
-				echo $this->Form->input('ville_id', array(
-					'placeholder' => '',
-					"options" => $villes,
-					'empty' => 'Choisissez la ville',
-					'label' => 'Ville'
-				));
-				?>
-				<div class="message">
-					Sélectionnez la ville où loger.
-				</div>
-				<div class="message-error ville-error">
-					Veuillez choisir une ville.
+				<div class="ui-field">
+					<label for="hs-note">Notes <span class="opt">(facultatif)</span></label>
+					<?php echo $this->Form->textarea('note', array('id' => 'hs-note', 'rows' => 3, 'placeholder' => 'Ex. arrivée tardive, besoin particulier…')); ?>
 				</div>
 			</div>
-
-			<div class='col-12 text-end mt-4'>
-				<button type="button" id="btn-rechercher" class="btn btn-primary-rounded">
-					<i class="fa-solid fa-search"></i> Rechercher
-				</button>
+			<div class="ui-panel__foot">
+				<button type="button" class="ui-btn ui-btn--secondary" data-prev><?php echo $this->Icon->svg('arrow-left'); ?> Retour</button>
+				<span class="hint">Étape 3 sur 3</span>
+				<button type="submit" class="ui-btn ui-btn--primary"><?php echo $this->Icon->svg('check'); ?> Affecter le logement</button>
 			</div>
-
-			<div class="col-12 d-flex justify-content-between mt-3">
-				<span class="import-span">Tous les champs sont obligatoires.</span>
-				<span class="pagin-steps">1 sur 3 étapes</span>
-			</div>
-		</div>
-
-		<!-- Step 2: Available Apartments -->
-		<div class="step_2 col-md-12">
-			<h1 class="title-step mb-5">Liste des appartements disponibles</h1>
-			<div id="appartements-container" class="row">
-				<!-- Apartments will be loaded here via AJAX -->
-			</div>
-
-			<div class="col-12 d-flex justify-content-between mt-3">
-				<button type="button" id="btn-retour-step1" class="btn btn-secondary-rounded">
-					<i class="fa-solid fa-arrow-left"></i> Retour
-				</button>
-				<span class="pagin-steps">2 sur 3 étapes</span>
-			</div>
-		</div>
-
-		<!-- Step 3: Beneficiary Details -->
-		<div class="step_3 col-md-8">
-			<h1 class="title-step mb-4">Informations du bénéficiaire</h1>
-
-			<?php echo $this->Form->hidden('appartement_id', array('id' => 'selected_appartement_id')); ?>
-			<div class='col-12'>
-				<?php
-				echo $this->Form->input('site_id', array(
-					'placeholder' => '',
-					'label' => 'Site',
-					'empty' => 'Site d’affectation'
-				));
-				?>
-				<div class="message">
-					Indiquez le site Akdital auquel le bénéficiaire est rattaché.
-				</div>
-				<div class="message-error site-error">
-					Veuillez choisir un site.
-				</div>
-			</div>
-			<div class='col-12'>
-				<?php
-				echo $this->Form->input('nom', array(
-					'placeholder' => '',
-					'label' => 'Nom et prénom du bénéficiaire'
-				));
-				?>
-				<div class="message">
-					Saisissez le nom complet de la personne à loger.
-				</div>
-				<div class="message-error nom-error">
-					Veuillez entrer le nom.
-				</div>
-			</div>
-
-			<div class='col-12'>
-				<?php
-				echo $this->Form->input('mail', array(
-					'placeholder' => '',
-					'label' => 'L’adresse email du bénéficiaire'
-				));
-				?>
-				<div class="message">
-					Saisissez l’adresse email de la personne à loger.
-				</div>
-				<div class="message-error mail-error">
-					Veuillez entrer un email valide.
-				</div>
-			</div>
-
-			<div class='col-12'>
-				<?php
-				echo $this->Form->input('telephone', array(
-					'placeholder' => '',
-					'label' => 'Numéro WhatsApp du bénéficiaire'
-				));
-				?>
-				<div class="message">
-					Saisissez le Numéro WhatsApp de la personne à loger.
-				</div>
-				<div class="message-error telephone-error">
-					Veuillez entrer le numéro de téléphone.
-				</div>
-			</div>
-
-			<div class='col-12'>
-				<?php
-				$status = [
-					"Stagiaire" => "Stagiaire",
-					"Employe" => "Employé",
-					"Externe" => "Externe",
-					"Nouvelle recrue" => "Nouvelle recrue",
-					"Autre" => "Autre"
-				];
-				echo $this->Form->input('status', array(
-					'placeholder' => '',
-					"options" => $status,
-					'empty' => 'Choisissez le statut',
-					'label' => 'Statut du bénéficiaire'
-				));
-				?>
-				<div class="message">
-					Sélectionnez le type de profil concerné (stagiaire, nouvelle recrue, etc.).
-				</div>
-				<div class="message-error status-error">
-					Veuillez choisir le statut.
-				</div>
-			</div>
-
-			<div class='col-12'>
-				<?php
-				echo $this->Form->input('note', array(
-					'placeholder' => 'Notes supplémentaires...',
-					'type' => 'textarea',
-					'label' => 'Notes / Contraintes particulières (facultatif)'
-				));
-				?>
-				<div class="message" style="margin-top: 1px;">
-					Ajoutez toute information utile pour l’affectation (préférences, conditions spécifiques, etc.).
-				</div>
-			</div>
-
-			<div class='submit-section mt-4'>
-				<button type="submit" class="btn btn-success-rounded">
-					<i class="fa-solid fa-paper-plane"></i> Enregistrer la demande
-				</button>
-			</div>
-
-			<div class="col-12 d-flex justify-content-between mt-3">
-				<button type="button" id="btn-retour-step2" class="btn btn-secondary-rounded">
-					<i class="fa-solid fa-arrow-left"></i> Retour
-				</button>
-				<span class="pagin-steps">3 sur 3 étapes</span>
-			</div>
-		</div>
+		</section>
+		<?php echo $this->Form->end(); ?>
 	</div>
 
-	<?php echo $this->Form->end(); ?>
+	<aside class="ui-flow__aside" aria-label="Récapitulatif">
+		<div class="ui-summary">
+			<div class="ui-summary__head"><span class="ui-module__count"><?php echo $this->Icon->svg('building-2'); ?></span> Récapitulatif</div>
+			<dl>
+				<div><dt>Dates</dt><dd data-sum="dates" class="is-empty">—</dd></div>
+				<div><dt>Logement</dt><dd data-sum="type" class="is-empty">—</dd></div>
+				<div><dt>Ville</dt><dd data-sum="city" class="is-empty">—</dd></div>
+				<div><dt>Appartement</dt><dd data-sum="appt" class="is-empty">—</dd></div>
+				<div><dt>Personne</dt><dd data-sum="who" class="is-empty">—</dd></div>
+			</dl>
+			<p class="ui-summary__note"><?php echo $this->Icon->svg('info'); ?> L’affectation passe « en cours », puis « validée » quand la personne accepte les conditions reçues par e-mail.</p>
+		</div>
+	</aside>
 </div>
 
 <script>
-	document.addEventListener("DOMContentLoaded", function() {
-		// Initialize Flatpickr
-		flatpickr("#date_debut_input, #date_fin_input", {
-			dateFormat: "Y-m-d",
-			locale: "fr",
-			allowInput: false,
-			disableMobile: true
-		});
+(function () {
+	var URLS = <?php echo json_encode($urls, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+	var $ = function (id) { return document.getElementById(id); };
+	var form = $('housing-form'), dIn = $('hs-in'), dOut = $('hs-out'), city = $('hs-city'), box = $('hs-results');
+	var found = {}, lastKey = null;
+	var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+	var icon = function (n) { return '<svg class="ui-ico" aria-hidden="true"><use href="' + URLS.sprite + '#' + n + '"></use></svg>'; };
+	var fmt = function (v) { if (!v) return ''; var d = new Date(v + 'T00:00:00'); return isNaN(d) ? v : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }); };
+	var nights = function () { if (!dIn.value || !dOut.value) return 0; var n = Math.round((new Date(dOut.value) - new Date(dIn.value)) / 86400000); return n > 0 ? n : 0; };
+	var sex = function () { var r = form.querySelector('input[name="data[Beneficiaire][sexe]"]:checked'); return r ? r.value : ''; };
+	var set = function (k, v) { var el = document.querySelector('[data-sum="' + k + '"]'); if (!el) return; el.textContent = v || '—'; el.classList.toggle('is-empty', !v); };
+	var refresh = function () {
+		var n = nights();
+		set('dates', dIn.value && dOut.value ? fmt(dIn.value) + ' → ' + fmt(dOut.value) + (n ? ' · ' + n + ' nuit' + (n > 1 ? 's' : '') : '') : '');
+		set('type', sex() ? (sex() === 'Femme' ? 'Appartement femmes' : 'Appartement hommes') : '');
+		set('city', city.value ? tc(city.options[city.selectedIndex].text) : '');
+		var a = found[$('hs-appt').value]; set('appt', a ? a.nom : '');
+		set('who', $('hs-name').value.trim());
+		var note = $('hs-nights');
+		note.hidden = !n; if (n) note.querySelector('span').textContent = n + ' nuit' + (n > 1 ? 's' : '') + ' du ' + fmt(dIn.value) + ' au ' + fmt(dOut.value) + '.';
+	};
+	['input', 'change'].forEach(function (ev) { form.addEventListener(ev, refresh); });
+	dIn.addEventListener('change', function () { dOut.min = dIn.value || dOut.min; if (dOut.value && dOut.value <= dIn.value) dOut.value = ''; });
+	box.addEventListener('change', function (e) { if (e.target.name === 'hs_appt') { $('hs-appt').value = e.target.value; box.closest('.ui-field').classList.remove('is-invalid'); refresh(); } });
 
-		// Handle search button click
-		document.getElementById('btn-rechercher').addEventListener('click', function() {
-			if (validateStep1()) {
-				searchAppartements();
-			}
-		});
-
-		// Handle back buttons
-		document.getElementById('btn-retour-step1').addEventListener('click', function() {
-			showStep(1);
-		});
-
-		document.getElementById('btn-retour-step2').addEventListener('click', function() {
-			showStep(2);
-		});
-
-		// Handle form submission
-		document.querySelector('.beneficiaires form').addEventListener('submit', function(event) {
-			event.preventDefault();
-			if (validateStep3()) {
-				this.submit();
-			}
-		});
-
-		function validateStep1() {
-			const dateDebut = document.querySelector('input[name="data[Beneficiaire][date_debut]"]');
-			const dateFin = document.querySelector('input[name="data[Beneficiaire][date_fin]"]');
-			const sexe = document.querySelector('select[name="data[Beneficiaire][sexe]"]');
-			const ville = document.querySelector('select[name="data[Beneficiaire][ville_id]"]');
-
-			let isValid = true;
-
-
-
-			// Validate date debut
-			if (!dateDebut.value) {
-				showError(dateDebut, '.date-debut-error');
-				isValid = false;
-			} else {
-				hideError(dateDebut, '.date-debut-error');
-			}
-
-			// Validate date fin
-			if (!dateFin.value) {
-				showError(dateFin, '.date-fin-error');
-				isValid = false;
-			} else {
-				hideError(dateFin, '.date-fin-error');
-			}
-
-			// Validate sexe
-			if (!sexe.value) {
-				showError(sexe, '.sexe-error');
-				isValid = false;
-			} else {
-				hideError(sexe, '.sexe-error');
-			}
-
-			// Validate ville
-			if (!ville.value) {
-				showError(ville, '.ville-error');
-				isValid = false;
-			} else {
-				hideError(ville, '.ville-error');
-			}
-
-			return isValid;
-		}
-
-		function validateStep3() {
-			const nom = document.querySelector('input[name="data[Beneficiaire][nom]"]');
-			const mail = document.querySelector('input[name="data[Beneficiaire][mail]"]');
-			const telephone = document.querySelector('input[name="data[Beneficiaire][telephone]"]');
-			const status = document.querySelector('select[name="data[Beneficiaire][status]"]');
-
-			let isValid = true;
-
-			// Validate nom
-			if (!nom.value.trim()) {
-				showError(nom, '.nom-error');
-				isValid = false;
-			} else {
-				hideError(nom, '.nom-error');
-			}
-
-			// Validate email
-			if (!mail.value.trim() || !isValidEmail(mail.value)) {
-				showError(mail, '.mail-error');
-				isValid = false;
-			} else {
-				hideError(mail, '.mail-error');
-			}
-
-			// Validate telephone
-			if (!telephone.value.trim()) {
-				showError(telephone, '.telephone-error');
-				isValid = false;
-			} else {
-				hideError(telephone, '.telephone-error');
-			}
-
-			// Validate status
-			if (!status.value) {
-				showError(status, '.status-error');
-				isValid = false;
-			} else {
-				hideError(status, '.status-error');
-			}
-
-			return isValid;
-		}
-		const mainurl = getMainUrlSimple();
-		function searchAppartements() {
-			const formData = new FormData();
-			formData.append('data[Beneficiaire][date_debut]', document.querySelector('input[name="data[Beneficiaire][date_debut]"]').value);
-			formData.append('data[Beneficiaire][date_fin]', document.querySelector('input[name="data[Beneficiaire][date_fin]"]').value);
-			formData.append('data[Beneficiaire][sexe]', document.querySelector('select[name="data[Beneficiaire][sexe]"]').value);
-			formData.append('data[Beneficiaire][ville_id]', document.querySelector('select[name="data[Beneficiaire][ville_id]"]').value);
-
-			console.log('Sending form data'); // Debug log
-
-			// Show loading
-			document.getElementById('appartements-container').innerHTML = '<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Recherche en cours...</div>';
-			showStep(2);
-
-			// AJAX call to search apartments
-			fetch(`${mainurl}//beneficiaires/recherche`, {
-					method: 'POST',
-					headers: {
-						'X-Requested-With': 'XMLHttpRequest'
-					},
-					body: formData
-				})
-				.then(response => {
-					console.log('Response status:', response.status); // Debug log
-					if (!response.ok) {
-						throw new Error(`HTTP error! status: ${response.status}`);
-					}
-					return response.json();
-				})
-				.then(data => {
-					console.log('Received data:', data); // Debug log
-					displayAppartements(data);
-				})
-				.catch(error => {
-					console.error('Error:', error);
-					document.getElementById('appartements-container').innerHTML = '<div class="no-results">Erreur lors de la recherche: ' + error.message + '</div>';
-				});
-		}
-
-		function displayAppartements(appartements) {
-			const container = document.getElementById('appartements-container');
-
-
-			if (!appartements || appartements.length === 0) {
-				container.innerHTML = '<div class="no-results">Aucun appartement disponible pour ces critères.</div>';
-				return;
-			}
-
-			let html = '';
-			appartements.forEach(function(item) {
-				const appartement = item.Appartement;
-				const ville = item.Ville;
-				const capaciteRestante = appartement.capacite - appartement.nb_occupants;
-
-				html += `
-				<div class="col-md-6">
-					<div class="card view-card appartement-card" data-appartement-id="${appartement.id}">
-						<div class="card-body">
-							<div class="content-card">
-								<div class="flex justify-content-between">
-									<div class="block-content">
-										<label>Nom ou identifiant de l'appartement</label>
-										<span><b class="nom_app">${appartement.nom}</b></span>
-									</div>
-									<div class="block-content">
-										<div class="actions">
-											<a href="${mainurl}/appartements/view/${appartement.id}" class="go_to_id">Voir les détails</a>
-										</div>
-									</div>
-								</div>
-							</div>
-							<div class="content-card">
-								<div class="flex justify-content-between">
-									<div class="block-content">
-										<label>Adresse / Ville</label>
-										<span><b class="ville_app">${appartement.adresse}, ${ville.ville}</b></span>
-									</div>
-									<div class="block-content">
-										<label>Chambres libres</label>
-										<span><b class="capacite_rest_app">${capaciteRestante} chambre(s) disponible(s)</b></span>
-									</div>
-								</div>
-							</div>
-							<div class="content-card">
-								<div class="flex justify-content-between">
-									<div class="block-content">
-										<label>Occupants actuels</label>
-										<span><b class="nb_occupants_app">${appartement.nb_occupants} personne(s)</b></span>
-									</div>
-									<div class="block-content">
-										<div class="actions">
-											<button class="btn btn-primary-rounded affecter-btn" type="button" data-appartement-id="${appartement.id}">
-												Affecter ce logement
-											</button>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			`;
+	function tc(t) { return String(t || '').toLowerCase().replace(/(^|[\s\-'])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+	function search() {
+		var key = [dIn.value, dOut.value, sex(), city.value].join('|');
+		if (key === lastKey) return Promise.resolve(true);
+		box.innerHTML = '<div class="ui-skel ui-choice-skel"></div><div class="ui-skel ui-choice-skel"></div>';
+		$('hs-sub').textContent = (sex() === 'Femme' ? 'Appartements femmes' : 'Appartements hommes') + ' à ' + tc(city.options[city.selectedIndex].text) + ', libres du ' + fmt(dIn.value) + ' au ' + fmt(dOut.value) + '.';
+		var fd = new FormData();
+		var token = form.querySelector('input[name="data[_Token][key]"]');
+		if (token) fd.append('data[_Token][key]', token.value);
+		fd.append('data[Beneficiaire][date_debut]', dIn.value);
+		fd.append('data[Beneficiaire][date_fin]', dOut.value);
+		fd.append('data[Beneficiaire][sexe]', sex());
+		fd.append('data[Beneficiaire][ville_id]', city.value);
+		return fetch(URLS.search, { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }, body: fd })
+			.then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+			.then(function (list) {
+				found = {}; $('hs-appt').value = '';
+				if (!Array.isArray(list) || !list.length) {
+					box.innerHTML = '<div class="ui-list-empty">' + icon('building-2') + '<b>Aucun logement libre</b><p>Tous les appartements de cette ville sont complets sur ces dates. Essayez d’autres dates ou une autre ville.</p></div>';
+				} else {
+					box.innerHTML = list.map(function (it) {
+						var a = it.Appartement || {}, v = it.Ville || {};
+						found[a.id] = a;
+						var cap = parseInt(a.capacite, 10) || 0, occ = parseInt(a.nb_occupants, 10) || 0, free = Math.max(0, cap - occ);
+						var imgs = []; try { imgs = (JSON.parse(a.images || '[]') || []).filter(function (x) { return typeof x === 'string'; }); } catch (e) {}
+						var media = imgs.length
+							? '<span class="ui-choice__media"><img src="' + esc(URLS.media + '?f=' + encodeURIComponent(imgs[0])) + '" alt="" loading="lazy"></span>'
+							: '<span class="ui-choice__media ui-choice__media--empty">' + icon('building-2') + '</span>';
+						var beds = ''; for (var i = 0; i < Math.min(cap, 10); i++) beds += '<span class="bed' + (i < occ ? ' is-taken' : '') + '">' + icon('bed-double') + '</span>';
+						return '<label class="ui-choice"><input type="radio" name="hs_appt" value="' + esc(a.id) + '"><span class="ui-choice__card">' + media +
+							'<span class="ui-choice__body"><span class="ui-choice__title">' + esc(a.nom) + '</span>' +
+							'<span class="ui-choice__meta">' + icon('map-pin') + esc([a.adresse, (a.adresse || '').toLowerCase().indexOf((v.ville || '').toLowerCase()) > -1 ? '' : tc(v.ville)].filter(Boolean).join(', ')) + '</span>' +
+							'<span class="occ__beds">' + beds + '</span>' +
+							'<span class="ui-choice__price"><b>' + free + '</b><small>place' + (free > 1 ? 's' : '') + ' libre' + (free > 1 ? 's' : '') + ' sur ' + cap + '</small></span>' +
+							'</span></span><span class="ui-choice__check">' + icon('check') + '</span></label>';
+					}).join('');
+				}
+				lastKey = key;
+				return true;
+			})
+			.catch(function () {
+				box.innerHTML = '<div class="ui-list-empty">' + icon('circle-alert') + '<b>Recherche impossible</b><p>La liste des logements n’a pas pu être chargée. Réessayez dans un instant.</p></div>';
+				return true;
 			});
+	}
 
-			container.innerHTML = html;
-
-			// Add event listeners to "Affecter" buttons
-			document.querySelectorAll('.affecter-btn').forEach(function(btn) {
-				btn.addEventListener('click', function() {
-					const appartementId = this.getAttribute('data-appartement-id');
-					selectAppartement(appartementId);
-				});
-			});
-		}
-
-		function selectAppartement(appartementId) {
-			// Remove previous selection
-			document.querySelectorAll('.appartement-card').forEach(function(card) {
-				card.classList.remove('selected');
-			});
-
-			// Add selection to current card
-			document.querySelector(`[data-appartement-id="${appartementId}"]`).classList.add('selected');
-
-			// Set the appartement_id in hidden field
-			document.getElementById('selected_appartement_id').value = appartementId;
-
-			// Move to step 3
-			showStep(3);
-		}
-
-		function showStep(stepNumber) {
-			// Hide all steps
-			document.querySelectorAll('.step_1, .step_2, .step_3').forEach(function(step) {
-				step.style.display = 'none';
-			});
-
-			// Show the requested step
-			document.querySelector(`.step_${stepNumber}`).style.display = 'block';
-
-			// Scroll to top
-			window.scrollTo({
-				top: 0,
-				behavior: 'smooth'
-			});
-		}
-
-		function showError(element, errorSelector) {
-			element.style.border = '1px solid #b80000';
-			document.querySelector(errorSelector).style.display = 'block';
-		}
-
-		function hideError(element, errorSelector) {
-			element.style.border = '';
-			document.querySelector(errorSelector).style.display = 'none';
-		}
-
-		function isValidEmail(email) {
-			const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-			return emailRegex.test(email);
-		}
-
-
-		// Alternative simpler approach if you know the pattern
-		function getMainUrlSimple() {
-			const currentUrl = window.location.href;
-			const url = new URL(currentUrl);
-
-			// Extract the controller/subdomain part from the path
-			const pathParts = url.pathname.split('/').filter(part => part !== '');
-			const controller = pathParts[0] || '';
-
-			if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
-				return `${url.protocol}//${url.host}/${controller}`;
-			} else {
-				return `https://akditalrh.icozdev.com`;
+	window.MgrFlowHooks = window.MgrFlowHooks || {};
+	window.MgrFlowHooks['housing-form'] = {
+		beforeNext: function (step) {
+			if (step === 0) {
+				var f = dOut.closest('.ui-field');
+				if (!nights()) {
+					f.dataset.customError = '1';
+					f.querySelector('.ui-field__error span').textContent = 'Le départ doit être au moins un jour après l’arrivée.';
+					f.classList.add('is-invalid'); dOut.focus(); return false;
+				}
+				delete f.dataset.customError;
+				return search();
 			}
+			if (step === 1 && !$('hs-appt').value) { box.closest('.ui-field').classList.add('is-invalid'); return false; }
+			return true;
 		}
-	});
+	};
+	refresh();
+})();
 </script>

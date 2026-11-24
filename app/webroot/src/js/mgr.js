@@ -131,7 +131,8 @@ function wireLists(root = document) {
       const seen = new Set();
       list.querySelectorAll('[data-item]').forEach((el) => {
         const hay = el.dataset.search || '';
-        const ok = (status === 'all' || el.dataset.status === status) && terms.every((t) => hay.includes(t));
+        const tags = (el.dataset.tags || '').split(' ');
+        const ok = (status === 'all' || el.dataset.status === status || tags.includes(status)) && terms.every((t) => hay.includes(t));
         el.hidden = !ok;
         if (ok) seen.add(hay + '|' + el.dataset.status);
       });

@@ -6,6 +6,11 @@
 .app #content .title-page, .app #content .little-title { font-family: var(--font-head); font-weight: 700; color: var(--ink); }
 .app #content .slogan { color: var(--ink-3); }
 
+/* Legacy wrappers: align old Bootstrap containers and stray columns with the page edges */
+.app #content > .container-fluid, .app #content > .container { padding-left: 0; padding-right: 0; max-width: none; }
+.app #content > [class*="col-"], .app #content > .row > .col-md-5:only-child { padding-left: 0; padding-right: 0; }
+.app #content .search-section .input-group { max-width: 420px; }
+
 /* Old page header inside views is replaced by .ui-pagehead in the layout */
 .app #content > .page-header { display: none; }
 
@@ -35,6 +40,6 @@
 .app #content label { color: var(--ink-2); font-weight: 500; }
 
 @media (max-width: 991.98px) {
-  .app #content > :not(.dash):not(.ui-module):not(.ui-pagehead) { margin-left: var(--s-4); margin-right: var(--s-4); }
+  .app #content > :not(.dash):not(.ui-module):not(.ui-pagehead):not(.ui-list):not(.ui-flow) { margin-left: var(--s-4); margin-right: var(--s-4); }
   .app #content .form-control, .app #content .form-select { min-height: 44px; font-size: 16px; }
 }

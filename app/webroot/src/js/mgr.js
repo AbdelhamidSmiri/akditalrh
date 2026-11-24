@@ -118,6 +118,173 @@ function wireChipFilters(root = document) {
   });
 }
 
+/* ---------- Request lists: search + status chips over [data-item] (table rows and cards) ---------- */
+function wireLists(root = document) {
+  root.querySelectorAll('[data-list]').forEach((list) => {
+    const input = list.querySelector('[data-list-search]');
+    const count = list.querySelector('[data-list-count]');
+    const none = list.querySelector('[data-list-noresult]');
+    let status = 'all';
+    const apply = () => {
+      const q = (input ? input.value : '').trim().toLowerCase();
+      const terms = q.split(/\s+/).filter(Boolean);
+      const seen = new Set();
+      list.querySelectorAll('[data-item]').forEach((el) => {
+        const hay = el.dataset.search || '';
+        const ok = (status === 'all' || el.dataset.status === status) && terms.every((t) => hay.includes(t));
+        el.hidden = !ok;
+        if (ok) seen.add(hay + '|' + el.dataset.status);
+      });
+      // table and cards hold the same records: count visible cards only
+      const shown = list.querySelectorAll('.ui-cards [data-item]:not([hidden])').length;
+      if (count) count.textContent = `${shown} demande${shown > 1 ? 's' : ''}`;
+      if (none) none.hidden = shown !== 0;
+    };
+    if (input) {
+      input.addEventListener('input', apply);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; apply(); } });
+    }
+    list.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-list-status]');
+      if (!chip) return;
+      status = chip.dataset.listStatus;
+      list.querySelectorAll('[data-list-status]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      apply();
+    });
+  });
+}
+
+/* ---------- Upload dropzones (.ui-upload > input[type=file]) ---------- */
+const fmtSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} Mo` : `${Math.max(1, Math.round(b / 1024))} Ko`);
+function wireUploads(root = document) {
+  root.querySelectorAll('.ui-upload').forEach((zone) => {
+    const input = zone.querySelector('input[type="file"]');
+    const list = zone.parentElement.querySelector('.ui-files');
+    const title = zone.querySelector('.ui-upload__txt b');
+    const base = title ? title.textContent : '';
+    if (!input) return;
+    const render = () => {
+      const files = Array.from(input.files || []);
+      zone.classList.toggle('has-files', files.length > 0);
+      if (title) title.textContent = files.length ? `${files.length} fichier${files.length > 1 ? 's' : ''} sélectionné${files.length > 1 ? 's' : ''}` : base;
+      if (list) {
+        list.innerHTML = '';
+        files.forEach((f) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<svg class="ui-ico" aria-hidden="true"><use href="${spriteBase()}#check"></use></svg><span></span><em></em>`;
+          li.querySelector('span').textContent = f.name;
+          li.querySelector('em').textContent = fmtSize(f.size);
+          list.appendChild(li);
+        });
+      }
+      const field = zone.closest('.ui-field');
+      if (field && files.length) field.classList.remove('is-invalid');
+    };
+    input.addEventListener('change', render);
+    ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, () => zone.classList.add('is-drag')));
+    ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, () => zone.classList.remove('is-drag')));
+    render();
+  });
+}
+function spriteBase() {
+  const region = document.getElementById('toasts');
+  return region ? region.dataset.sprite || '' : '';
+}
+
+/* ---------- Stepped forms: <form data-flow> with [data-step] panels ----------
+   Required fields: .ui-field[data-required]. Page code can hook in via
+   window.MgrFlowHooks[form.id] = { beforeNext(step) -> bool|Promise<bool>, onShow(step) }. */
+// Pages register hooks before this deferred bundle runs: window.MgrFlowHooks[formId] = {...}
+window.MgrFlowHooks = window.MgrFlowHooks || {};
+
+function fieldValid(field) {
+  const ctl = field.querySelector('input:not([type="hidden"]), select, textarea') || field.querySelector('input[type="hidden"]');
+  if (!ctl) return true;
+  if (ctl.type === 'file') return ctl.files && ctl.files.length > 0;
+  if (ctl.type === 'radio') return !!field.querySelector('input[type="radio"]:checked');
+  return String(ctl.value || '').trim() !== '';
+}
+function validatePanel(panel) {
+  let first = null;
+  panel.querySelectorAll('.ui-field[data-required]').forEach((field) => {
+    const ok = fieldValid(field) && !field.dataset.customError;
+    field.classList.toggle('is-invalid', !ok);
+    if (!ok && !first) first = field;
+  });
+  if (first) {
+    const ctl = first.querySelector('input:not([type="hidden"]), select, textarea');
+    if (ctl) ctl.focus({ preventScroll: true });
+    first.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+  }
+  return !first;
+}
+
+function wireFlows(root = document) {
+  root.querySelectorAll('form[data-flow]').forEach((form) => {
+    const panels = Array.from(form.querySelectorAll('[data-step]'));
+    const steps = Array.from(document.querySelectorAll(`[data-steps-for="${form.id}"] li`));
+    let current = 0;
+    const hooks = () => window.MgrFlowHooks[form.id] || {};
+
+    const show = (i, quiet = false) => {
+      panels.forEach((p, n) => { p.hidden = n !== i; p.classList.toggle('is-entering', n === i); });
+      steps.forEach((s, n) => {
+        s.classList.toggle('is-done', n < i);
+        if (n === i) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current');
+      });
+      current = i;
+      if (hooks().onShow) hooks().onShow(i);
+      if (quiet) return;
+      const top = form.closest('.ui-flow') || form;
+      window.scrollTo({ top: Math.max(0, top.getBoundingClientRect().top + window.scrollY - 80), behavior: reduceMotion() ? 'auto' : 'smooth' });
+      const h = panels[i].querySelector('h2');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    };
+
+    form.addEventListener('click', async (e) => {
+      const next = e.target.closest('[data-next]');
+      const prev = e.target.closest('[data-prev]');
+      if (prev) { e.preventDefault(); if (current > 0) show(current - 1); return; }
+      if (!next) return;
+      e.preventDefault();
+      if (!validatePanel(panels[current])) return;
+      if (hooks().beforeNext) {
+        next.classList.add('is-loading');
+        let ok = false;
+        try { ok = await hooks().beforeNext(current); } finally { next.classList.remove('is-loading'); }
+        if (!ok) return;
+      }
+      if (current < panels.length - 1) show(current + 1);
+    });
+
+    // clear a field's error as soon as it gets a value
+    form.addEventListener('input', (e) => {
+      const field = e.target.closest('.ui-field.is-invalid');
+      if (field && fieldValid(field)) field.classList.remove('is-invalid');
+    });
+    form.addEventListener('change', (e) => {
+      const field = e.target.closest('.ui-field.is-invalid');
+      if (field && fieldValid(field) && !field.dataset.customError) field.classList.remove('is-invalid');
+    });
+
+    form.addEventListener('submit', (e) => {
+      for (let n = 0; n < panels.length; n += 1) {
+        if (!validatePanel(panels[n])) {
+          e.preventDefault();
+          if (n !== current) show(n);
+          validatePanel(panels[n]);
+          return;
+        }
+      }
+      const btn = form.querySelector('[type="submit"]');
+      if (btn) { btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true'); }
+    });
+
+    form.mgrShowStep = show;
+    show(0, true);
+  });
+}
+
 /* ---------- Boot ---------- */
 const isMobile = () => window.matchMedia('(max-width: 991.98px)').matches;
 
@@ -152,6 +319,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('dialog.ui-sheet').forEach(wireSheet);
   armToasts();
   wireChipFilters();
+  wireLists();
+  wireUploads();
+  wireFlows();
   // Close sheets when following a link inside them (bfcache restores would otherwise show them open)
   window.addEventListener('pageshow', (ev) => { if (ev.persisted) document.querySelectorAll('dialog.ui-sheet[open]').forEach((d) => d.close()); });
   Alpine.start();

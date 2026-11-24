@@ -52,7 +52,9 @@ class ReservationsController extends AppController
 		));
 		$this->loadModel("Hotel");
 		$hotels = $this->Hotel->find("list");
-		$this->set(compact("hotels", "reservations", "pageSubtitle", 'title_for_layout'));
+		// Presentation only: hotel photo per hotel id for the list cards
+		$hotelImages = $this->Hotel->find("list", array("fields" => array("Hotel.id", "Hotel.images")));
+		$this->set(compact("hotels", "hotelImages", "reservations", "pageSubtitle", 'title_for_layout'));
 	}
 
 
@@ -63,7 +65,9 @@ class ReservationsController extends AppController
 		$reservations = $this->Reservation->find("all");
 		$this->loadModel("Hotel");
 		$hotels = $this->Hotel->find("list");
-		$this->set(compact("hotels", "reservations", "pageSubtitle", 'title_for_layout'));
+		// Presentation only: hotel photo per hotel id for the list cards
+		$hotelImages = $this->Hotel->find("list", array("fields" => array("Hotel.id", "Hotel.images")));
+		$this->set(compact("hotels", "hotelImages", "reservations", "pageSubtitle", 'title_for_layout'));
 	}
 
 	/**

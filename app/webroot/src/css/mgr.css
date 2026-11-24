@@ -7,4 +7,6 @@
 @import "shell.css";
 @import "components.css";
 @import "dashboard.css";
+@import "lists.css";
+@import "forms.css";
 @import "legacy.css";

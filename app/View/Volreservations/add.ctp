@@ -1,418 +1,232 @@
-<!--  volreservations Add as exemple -->
+<?php
+/**
+ * Demande de billet d’avion: 2-step flow (Trajet → Documents), live summary on desktop,
+ * sticky action bar on phones. Field names are unchanged; VolreservationsController::add() is untouched.
+ */
+$this->assign('bodyClass', 'page-form');
+$this->assign('title', 'Demande de billet d’avion');
+$this->set('pageSubtitle', 'Deux étapes : votre trajet, puis les pièces justificatives. L’agence émet le billet dès validation.');
+$err = function ($field) {
+	return $this->Form->isFieldError($field) ? $this->Form->error($field, null, array('wrap' => 'p', 'class' => 'ui-field__help', 'escape' => true)) : '';
+};
+$alert = $this->Icon->svg('circle-alert');
+$cities = array('Casablanca', 'Rabat', 'Marrakech', 'Agadir', 'Tanger', 'Fès', 'Oujda', 'Nador', 'Laâyoune', 'Dakhla', 'Tétouan', 'Essaouira', 'Ouarzazate', 'Errachidia', 'Al Hoceima', 'Guelmim', 'Béni Mellal', 'Paris', 'Madrid', 'Istanbul', 'Dubai');
+?>
+<div class="ui-flow">
+	<div class="ui-flow__main">
+		<ol class="ui-steps" data-steps-for="flight-form" aria-label="Étapes">
+			<li><span>Trajet</span></li>
+			<li><span>Documents</span></li>
+		</ol>
 
-<!-- CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+		<?php echo $this->Form->create('Volreservation', array('type' => 'file', 'id' => 'flight-form', 'data-flow' => '', 'novalidate' => true, 'inputDefaults' => array('div' => false, 'label' => false))); ?>
 
-<!-- JS -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
-<!-- French Locale -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/fr.js"></script>
-
-<style>
-	.step_2 {
-		display: none;
-	}
-</style>
-<div class="volreservations form">
-	<?php echo $this->Form->create('Volreservation', array('type' => 'file')); ?>
-
-	<div class="row">
-		<div class="col"></div>
-		<div class="col-md-8 col-sm-9 p-4">
-
-			<div class="row">
-				<div class="step_1">
-					<div class='col-12'>
-						<?php
-						echo $this->Form->input('site_id', array(
-							'placeholder' => '',
-							'label' => 'Site',
-							'empty' => 'Choisissez le site de prise en charge',
-						));
-						?>
-						<div class="message">
-							Veuillez sélectionner un site
-						</div>
-						<div class="message-error site-error">
-							Veuillez choisir un site.
-						</div>
+		<section class="ui-panel" data-step aria-labelledby="flight-s1">
+			<div class="ui-panel__head">
+				<h2 id="flight-s1">Votre trajet</h2>
+				<p>Le site qui prend en charge la mission, l’itinéraire et les dates souhaitées.</p>
+			</div>
+			<div class="ui-panel__body">
+				<div class="ui-field" data-required>
+					<label for="fl-site">Site Akdital</label>
+					<div class="ui-input-ico">
+						<?php echo $this->Icon->svg('building-2'); ?>
+						<?php echo $this->Form->select('site_id', $sites, array('id' => 'fl-site', 'empty' => 'Choisissez le site de prise en charge')); ?>
 					</div>
-					<div class="row">
-						<div class='col-md-6 col-sm-12'>
-							<?php
-							echo $this->Form->input('depart', array(
-								'placeholder' => '',
-								'label' => 'Lieu de départ',
-							));
-							?>
-							<div class="message">
-								D’où partez-vous ?
-							</div>
-							<div class="message-error depart-error">
-								Veuillez choisir un lieu de départ.
-							</div>
+					<p class="ui-field__help">Le site qui finance et suit le déplacement.</p>
+					<p class="ui-field__error"><?php echo $alert; ?>Choisissez un site.</p>
+					<?php echo $err('site_id'); ?>
+				</div>
+
+				<div class="ui-route">
+					<div class="ui-field" data-required>
+						<label for="fl-from">Départ</label>
+						<div class="ui-input-ico">
+							<?php echo $this->Icon->svg('plane-takeoff'); ?>
+							<?php echo $this->Form->text('depart', array('id' => 'fl-from', 'list' => 'fl-cities', 'autocomplete' => 'off', 'placeholder' => 'Ville de départ')); ?>
 						</div>
-						<div class='col-md-6 col-sm-12'>
-							<?php
-							echo $this->Form->input('destination', array(
-								'placeholder' => '',
-								'label' => 'Destination',
-							));
-							?>
-							<div class="message">
-								Où souhaitez-vous aller ?
-							</div>
-							<div class="message-error destination-error">
-								Veuillez choisir une destination.
-							</div>
+						<p class="ui-field__error"><?php echo $alert; ?>Indiquez la ville de départ.</p>
+						<?php echo $err('depart'); ?>
+					</div>
+					<button type="button" class="ui-route__swap" data-swap aria-label="Inverser départ et destination" title="Inverser"><?php echo $this->Icon->svg('arrow-left-right'); ?></button>
+					<div class="ui-field" data-required>
+						<label for="fl-to">Destination</label>
+						<div class="ui-input-ico">
+							<?php echo $this->Icon->svg('map-pin'); ?>
+							<?php echo $this->Form->text('destination', array('id' => 'fl-to', 'list' => 'fl-cities', 'autocomplete' => 'off', 'placeholder' => 'Ville d’arrivée')); ?>
 						</div>
-					</div>
-					<div class="row">
-						<div class='col-md-6 col-sm-12'>
-							<div class="has-calendar-icon input text">
-								<?php
-								echo $this->Form->input('date_aller', array(
-									'label' => 'Date de départ',
-									'type' => 'text', // important: not 'date'
-									'id' => 'date_aller_input', // so we can replace it
-									'placeholder' => '',
-									'div' => false,
-								));
-								?>
-							</div>
-							<div class="message">
-								Sélectionnez la date prévue de départ
-							</div>
-							<div class="message-error dateAller-error">
-								Veuillez choisir une date aller.
-							</div>
-						</div>
-						<div class='col-md-6 col-sm-12'>
-							<div class="has-calendar-icon input text">
-								<?php
-								echo $this->Form->input('date_retour', array(
-									'label' => 'Date de retour',
-									'type' => 'text', // important: not 'date'
-									'id' => 'date_retour_input', // so we can replace it
-									'placeholder' => '',
-									'div' => false,
-								));
-								?>
-							</div>
-							<div class="message">
-								Sélectionnez la date prévue de retour
-							</div>
-							<div class="message-error dateRetour-error">
-								Veuillez choisir une date retour.
-							</div>
-						</div>
-					</div>
-					<div class='col-12 mt-5'>
-						<label class="control control--checkbox">Je souhaite réserver un transfert
-							<input type="hidden" name="data[Volreservation][transfer]" id="transferValue" value="" />
-							<input type="checkbox" id="transferCheckbox" />
-							<div class="control__indicator"></div>
-						</label>
-					</div>
-					<div class='col-12 text-end mt-4'>
-						<button type="button" id="btn-next" class="btn btn-primary-rounded">
-							<span class="rounded_icon"><i class="fa-solid fa-arrow-right"></i></span> Suivant
-						</button>
-					</div>
-					<div class="col-md-9 col-sm-12 d-flex justify-content-between mt-3">
-						<span class="import-span">Tous les champs et documents sont obligatoires pour la
-							validation de la demande.
-						</span>
-						<span class="pagin-steps"></span>
+						<p class="ui-field__error"><?php echo $alert; ?>Indiquez la destination.</p>
+						<?php echo $err('destination'); ?>
 					</div>
 				</div>
-				<div class="step_2">
-					<div class='col-12'>
-						<?php
-						echo $this->Form->input('num_odm', array('placeholder' => '', 'label' => 'Numéro d\'ODM'));
-						?>
-						<div class="message-error num-odm-error">
-							Veuillez entrer le numéro d'ODM.
-						</div>
+				<datalist id="fl-cities">
+					<?php foreach ($cities as $c): ?><option value="<?php echo h($c); ?>"></option><?php endforeach; ?>
+				</datalist>
+
+				<div class="ui-grid-2">
+					<div class="ui-field" data-required>
+						<label for="fl-out">Date de départ</label>
+						<?php echo $this->Form->text('date_aller', array('type' => 'date', 'id' => 'fl-out', 'min' => date('Y-m-d'))); ?>
+						<p class="ui-field__error"><?php echo $alert; ?>Choisissez la date de départ.</p>
+						<?php echo $err('date_aller'); ?>
 					</div>
-					<div class='col-12 mb-4 input-file'>
-						<div class="file-upload-wrapper">
-							<div class="file-upload-area">
-								<div class="upload-text">Glissez-déposez les fichiers ici</div>
-								<div class="upload-subtext">Ou</div>
-								<button type="button" class="choose-files-btn">Choisir des fichiers <i class="fa-light fa-cloud-arrow-up"></i></button>
-
-								<?php echo $this->Form->file('ordre_mission', array(
-									'name' => 'data[Volreservation][ordre_mission][]',
-									'class' => 'file-input',
-									'accept' => '.jpg, .jpeg, .png, .pdf', // Accept only image and PDF files
-									'multiple' => true
-								)); ?>
-							</div>
-
-							<div class="file-info">
-								<div class="files-list"></div>
-							</div>
-						</div>
-
-						<div class="description-text">
-							Téléversez les fichiers de votre ordre de mission signé.
-						</div>
+					<div class="ui-field" data-required>
+						<label for="fl-back">Date de retour</label>
+						<?php echo $this->Form->text('date_retour', array('type' => 'date', 'id' => 'fl-back', 'min' => date('Y-m-d'))); ?>
+						<p class="ui-field__error" data-msg-default="Choisissez la date de retour."><?php echo $alert; ?><span>Choisissez la date de retour.</span></p>
+						<?php echo $err('date_retour'); ?>
 					</div>
+				</div>
 
-					<div class='col-12 mb-4 input-file'>
-						<label for="cin">CIN</label>
-						<div class="file-upload-wrapper">
-							<div class="file-upload-area">
-								<div class="upload-text">Glissez-déposez les fichiers ici</div>
-								<div class="upload-subtext">Ou</div>
-								<button type="button" class="choose-files-btn">Choisir des fichiers <i class="fa-light fa-cloud-arrow-up"></i></button>
+				<label class="ui-switch">
+					<input type="hidden" name="data[Volreservation][transfer]" id="fl-transfer-value" value="">
+					<input type="checkbox" id="fl-transfer">
+					<span class="ui-switch__track" aria-hidden="true"></span>
+					<span><b>Ajouter un transfert</b><small>Une navette entre l’aéroport et votre lieu de mission.</small></span>
+				</label>
+			</div>
+			<div class="ui-panel__foot">
+				<span class="hint">Étape 1 sur 2</span>
+				<button type="button" class="ui-btn ui-btn--primary" data-next>Continuer <?php echo $this->Icon->svg('arrow-right'); ?></button>
+			</div>
+		</section>
 
-								<?php echo $this->Form->file('cin', array(
-									'name' => 'data[Volreservation][cin][]',
-									'class' => 'file-input',
-									'accept' => '.jpg, .jpeg, .png, .pdf', // Accept only image and PDF files
-									'multiple' => true
-								)); ?>
-							</div>
-
-							<div class="file-info">
-								<div class="files-list"></div>
-							</div>
-						</div>
-
-						<div class="description-text">
-							Téléversez les fichiers de votre CIN.
-						</div>
+		<section class="ui-panel" data-step aria-labelledby="flight-s2" hidden>
+			<div class="ui-panel__head">
+				<h2 id="flight-s2">Pièces justificatives</h2>
+				<p>Tous les documents sont obligatoires pour que l’agence émette le billet.</p>
+			</div>
+			<div class="ui-panel__body">
+				<div class="ui-field" data-required>
+					<label for="fl-odm">Numéro d’ordre de mission</label>
+					<div class="ui-input-ico">
+						<?php echo $this->Icon->svg('file-text'); ?>
+						<?php echo $this->Form->text('num_odm', array('id' => 'fl-odm', 'autocomplete' => 'off', 'placeholder' => 'Ex. ODM-2026-0142', 'autocapitalize' => 'characters')); ?>
 					</div>
-					<div class='col-12 mb-4 input-file'>
-						<label for="passport">Passeport</label>
-						<div class="file-upload-wrapper">
-							<div class="file-upload-area">
-								<div class="upload-text">Glissez-déposez les fichiers ici</div>
-								<div class="upload-subtext">Ou</div>
-								<button type="button" class="choose-files-btn">Choisir des fichiers <i class="fa-light fa-cloud-arrow-up"></i></button>
+					<p class="ui-field__error"><?php echo $alert; ?>Saisissez le numéro d’ODM.</p>
+					<?php echo $err('num_odm'); ?>
+				</div>
 
-								<?php echo $this->Form->file('passport', array(
-									'name' => 'data[Volreservation][passport][]',
-									'class' => 'file-input',
-									'accept' => '.jpg, .jpeg, .png, .pdf', // Accept only image and PDF files
-									'multiple' => true
-								)); ?>
-							</div>
-
-							<div class="file-info">
-								<div class="files-list"></div>
-							</div>
+				<?php
+				$uploads = array(
+					'ordre_mission' => array('Ordre de mission signé', 'PDF ou photo, plusieurs fichiers possibles'),
+					'cin' => array('Carte d’identité (CIN)', 'Recto et verso, PDF ou photo'),
+					'passport' => array('Passeport', 'Page d’identité, PDF ou photo'),
+				);
+				foreach ($uploads as $name => $u): ?>
+					<div class="ui-field" data-required>
+						<span class="ui-field__label" id="fl-<?php echo $name; ?>-lbl"><?php echo h($u[0]); ?></span>
+						<div class="ui-upload">
+							<span class="ui-upload__ico"><?php echo $this->Icon->svg('upload'); ?></span>
+							<span class="ui-upload__txt"><b>Déposez ou choisissez un fichier</b><small><?php echo h($u[1]); ?> · 10 Mo max.</small></span>
+							<span class="ui-act ui-upload__btn">Parcourir</span>
+							<?php echo $this->Form->file($name, array(
+								'name' => 'data[Volreservation][' . $name . '][]',
+								'accept' => '.jpg,.jpeg,.png,.pdf',
+								'multiple' => true,
+								'aria-labelledby' => 'fl-' . $name . '-lbl',
+							)); ?>
 						</div>
-
-						<div class="description-text">
-							Téléversez les fichiers de votre CIN.
-						</div>
+						<ul class="ui-files"></ul>
+						<p class="ui-field__error"><?php echo $alert; ?>Ajoutez ce document.</p>
 					</div>
+				<?php endforeach; ?>
 
-					<div class='col-12'>
-						<?php
-						echo $this->Form->input('message', array('placeholder' => 'Motif du voyage', 'type' => 'textarea', 'label' => 'Motif du voyage'));
-						?>
-						<div class="description-text">
-							Expliquez brièvement la raison de votre déplacement
-						</div>
-						<div class="message-error motif-error">
-							Veuillez entrer le motif du voyage
-						</div>
-					</div>
-					<div class='submit-section'>
-						<button type="submit" class="btn btn-submit">
-							<i class="fa-solid fa-paper-plane mx-2"></i> Soumettre la demande
-						</button>
-
-
-					</div>
-					<div class="col-12 d-flex justify-content-between mt-3">
-						<span class="import-span">Tous les champs et documents sont obligatoires pour la
-							validation de la demande.</span>
-						<span class="pagin-steps"></span>
-					</div>
-					<?php echo $this->Form->end(); ?>
+				<div class="ui-field" data-required>
+					<label for="fl-motif">Motif du voyage</label>
+					<?php echo $this->Form->textarea('message', array('id' => 'fl-motif', 'rows' => 4, 'placeholder' => 'Ex. Audit qualité de la clinique d’Agadir, 2 jours')); ?>
+					<p class="ui-field__help">Une phrase suffit : la mission et sa durée.</p>
+					<p class="ui-field__error"><?php echo $alert; ?>Expliquez brièvement le motif du voyage.</p>
+					<?php echo $err('message'); ?>
 				</div>
 			</div>
-		</div>
-		<div class="col"></div>
+			<div class="ui-panel__foot">
+				<button type="button" class="ui-btn ui-btn--secondary" data-prev><?php echo $this->Icon->svg('arrow-left'); ?> Retour</button>
+				<span class="hint">Étape 2 sur 2</span>
+				<button type="submit" class="ui-btn ui-btn--primary"><?php echo $this->Icon->svg('check'); ?> Envoyer la demande</button>
+			</div>
+		</section>
 
-
+		<?php echo $this->Form->end(); ?>
 	</div>
+
+	<aside class="ui-flow__aside" aria-label="Récapitulatif">
+		<div class="ui-summary">
+			<div class="ui-summary__head"><span class="ui-module__count"><?php echo $this->Icon->svg('plane'); ?></span> Récapitulatif</div>
+			<dl>
+				<div><dt>Site</dt><dd data-sum="site" class="is-empty">—</dd></div>
+				<div><dt>Trajet</dt><dd data-sum="route" class="is-empty">—</dd></div>
+				<div><dt>Aller</dt><dd data-sum="out" class="is-empty">—</dd></div>
+				<div><dt>Retour</dt><dd data-sum="back" class="is-empty">—</dd></div>
+				<div><dt>Transfert</dt><dd data-sum="transfer">Non</dd></div>
+			</dl>
+			<p class="ui-summary__note"><?php echo $this->Icon->svg('info'); ?> L’agence de voyage reçoit votre demande, émet le billet et vous le retrouvez dans « Mes billets ».</p>
+		</div>
+	</aside>
 </div>
 
-<?php echo $this->Html->script('input_file'); ?>
-
 <script>
-	document.addEventListener("DOMContentLoaded", function() {
-		const dateAller = flatpickr("#date_aller_input", {
-			dateFormat: "Y-m-d",
-			locale: "fr",
-			allowInput: false,
-			disableMobile: true,
-			minDate: "today",
-			onChange: function(selectedDates, dateStr) {
-				// Update minDate of the return date picker
-				dateRetour.set('minDate', dateStr);
+(function () {
+	var $ = function (id) { return document.getElementById(id); };
+	var out = $('fl-out'), back = $('fl-back'), from = $('fl-from'), to = $('fl-to'), site = $('fl-site');
+	var fmt = function (v) {
+		if (!v) return '';
+		var d = new Date(v + 'T00:00:00');
+		return isNaN(d) ? v : d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+	};
+	var set = function (key, val) {
+		var el = document.querySelector('[data-sum="' + key + '"]');
+		if (!el) return;
+		el.textContent = val || '—';
+		el.classList.toggle('is-empty', !val);
+	};
+	var refresh = function () {
+		set('site', site.value ? site.options[site.selectedIndex].text : '');
+		set('route', from.value && to.value ? from.value + ' → ' + to.value : (from.value || to.value));
+		set('out', fmt(out.value));
+		set('back', fmt(back.value));
+		set('transfer', $('fl-transfer').checked ? 'Oui' : 'Non');
+	};
 
-				// Auto-fill return date if it's empty or before departure
-				const retourValue = dateRetour.input.value;
-				if (!retourValue || new Date(retourValue) < new Date(dateStr)) {
-					dateRetour.setDate(dateStr);
-				}
-			}
-		});
-
-		const dateRetour = flatpickr("#date_retour_input", {
-			dateFormat: "Y-m-d",
-			locale: "fr",
-			allowInput: false,
-			disableMobile: true,
-			minDate: "today"
-		});
+	// Return can't be before departure; prefill it on first pick
+	out.addEventListener('change', function () {
+		back.min = out.value || back.min;
+		if (!back.value || back.value < out.value) back.value = out.value;
+		refresh();
 	});
+	document.querySelector('[data-swap]').addEventListener('click', function () {
+		var t = from.value; from.value = to.value; to.value = t; refresh();
+	});
+	$('fl-transfer').addEventListener('change', function () {
+		$('fl-transfer-value').value = this.checked ? '1' : '';
+		refresh();
+	});
+	document.getElementById('flight-form').addEventListener('input', refresh);
+	document.getElementById('flight-form').addEventListener('change', refresh);
 
-
-
-
-	// Handle the "Next" button click
-	document.getElementById('btn-next').addEventListener('click', function() {
-		// Validate the first step inputs
-		const siteId = document.querySelector('select[name="data[Volreservation][site_id]"]');
-		const depart = document.querySelector('input[name="data[Volreservation][depart]"]');
-		const destination = document.querySelector('input[name="data[Volreservation][destination]"]');
-		const dateAller = document.querySelector('input[name="data[Volreservation][date_aller]"]');
-		const dateRetour = document.querySelector('input[name="data[Volreservation][date_retour]"]');
-		// Validate the inputs
-		if (!siteId.value || !depart.value || !destination.value || !dateAller.value || !dateRetour.value) {
-			// If any field is empty, show border red around the input and show message error
-			if (!siteId.value) {
-				siteId.style.border = '1px solid #b80000';
-				document.querySelector('.site-error').style.display = 'block';
-			} else {
-				siteId.style.border = '';
-				document.querySelector('.site-error').style.display = 'none';
+	window.MgrFlowHooks = window.MgrFlowHooks || {};
+	window.MgrFlowHooks['flight-form'] = {
+		beforeNext: function () {
+			var field = back.closest('.ui-field');
+			var bad = out.value && back.value && back.value < out.value;
+			if (bad) {
+				field.dataset.customError = '1';
+				field.querySelector('.ui-field__error span').textContent = 'Le retour doit être après le départ.';
+				field.classList.add('is-invalid');
+				back.focus();
+				return false;
 			}
-
-
-			if (!depart.value) {
-				depart.style.border = '1px solid #b80000';
-				document.querySelector('.depart-error').style.display = 'block';
-			} else {
-				depart.style.border = '';
-				document.querySelector('.depart-error').style.display = 'none';
-			}
-			if (!destination.value) {
-				destination.style.border = '1px solid #b80000';
-				document.querySelector('.destination-error').style.display = 'block';
-			} else {
-				destination.style.border = '';
-				document.querySelector('.destination-error').style.display = 'none';
-			}
-			if (!dateAller.value) {
-				dateAller.style.border = '1px solid #b80000';
-				document.querySelector('.dateAller-error').style.display = 'block';
-			} else {
-				dateAller.style.border = '';
-				document.querySelector('.dateAller-error').style.display = 'none';
-			}
-			if (!dateRetour.value) {
-				dateRetour.style.border = '1px solid #b80000';
-				document.querySelector('.dateRetour-error').style.display = 'block';
-			} else {
-				dateRetour.style.border = '';
-				document.querySelector('.dateRetour-error').style.display = 'none';
-			}
-			return;
+			delete field.dataset.customError;
+			return true;
 		}
-		// If validation passes, hide the first step and show the second step
-		document.querySelector('.step_1').style.display = 'none';
-		document.querySelector('.step_2').style.display = 'block';
-		// Update the pagination step text
-		document.querySelector('.pagin-steps').textContent = '2 sur 2 étapes';
-		// Scroll to the top of the form
-		window.scrollTo({
-			top: 0,
-			behavior: 'smooth'
-		});
-	});
-
-
-	document.getElementById('transferCheckbox').addEventListener('change', function() {
-		document.getElementById('transferValue').value = this.checked ? '1' : '';
-	});
-
-	// Handle the form submission
-	document.querySelector('.volreservations form').addEventListener('submit', function(event) {
-		event.preventDefault(); // Prevent the default form submission
-		//validation step 2
-		const numOdm = document.querySelector('input[name="data[Volreservation][num_odm]"]');
-		const ordreMissionFiles = document.querySelector('input[name="data[Volreservation][ordre_mission][]"]');
-		const cinFiles = document.querySelector('input[name="data[Volreservation][cin][]"]');
-		const passportFiles = document.querySelector('input[name="data[Volreservation][passport][]"]');
-		const message = document.querySelector('textarea[name="data[Volreservation][message]"]');
-		// Validate the inputs
-		if (!numOdm.value || !ordreMissionFiles.files.length || !cinFiles.files.length || !passportFiles.files.length || !message.value) {
-			// If any field is empty, show border red around the input and show message error
-			if (!numOdm.value) {
-				numOdm.style.border = '1px solid #b80000';
-				document.querySelector('.num-odm-error').style.display = 'block';
-			} else {
-				numOdm.style.border = '';
-				document.querySelector('.num-odm-error').style.display = 'none';
-			}
-			if (ordreMissionFiles.files.length === 0) {
-				const parent = ordreMissionFiles.closest('.file-upload-area');
-				if (parent) {
-					parent.style.border = '2px dashed #b80000';
-				}
-			} else {
-				const parent = ordreMissionFiles.closest('.file-upload-area');
-				if (parent) {
-					parent.style.border = '';
-				}
-			}
-			// CIN
-			if (cinFiles.files.length === 0) {
-				const parent = cinFiles.closest('.file-upload-area');
-				if (parent) {
-					parent.style.border = '2px dashed #b80000';
-				}
-			} else {
-				const parent = cinFiles.closest('.file-upload-area');
-				if (parent) {
-					parent.style.border = '';
-				}
-			}
-
-			// PASSPORT
-			if (passportFiles.files.length === 0) {
-				const parent = passportFiles.closest('.file-upload-area');
-				if (parent) {
-					parent.style.border = '2px dashed #b80000';
-				}
-			} else {
-				const parent = passportFiles.closest('.file-upload-area');
-				if (parent) {
-					parent.style.border = '';
-				}
-			}
-
-			if (!message.value) {
-				message.style.border = '1px solid #b80000';
-				document.querySelector('.motif-error').style.display = 'block';
-			} else {
-				message.style.border = '';
-				document.querySelector('.motif-error').style.display = 'none';
-			}
-		} else {
-			// If validation passes, submit the form
-			this.submit();
+	};
+	back.addEventListener('change', function () {
+		var field = back.closest('.ui-field');
+		if (!(out.value && back.value && back.value < out.value)) {
+			delete field.dataset.customError;
+			field.querySelector('.ui-field__error span').textContent = 'Choisissez la date de retour.';
 		}
-
 	});
+	refresh();
+})();
 </script>

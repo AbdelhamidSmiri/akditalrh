@@ -1,38 +1,7 @@
-<div class="tagjawazs form">
-	<?php echo $this->Form->create('Tagjawaz'); ?>
-	<div class="page-header">
-		<h1 class="title-page">Tagjawaz</h1>
-		<span class="slogan"></span>
-	</div>
-	<div class="row">
-		<div class="col"></div>
-		<div class="col-8">
-
-			<div class="row">
-					<div class='col-12'>
-	<?php
-		echo $this->Form->input('user_id', array('label' => 'Collaborateur', 'placeholder'=>''));
-	?>
-	</div>
-	<div class='col-12'>
-	<?php
-		echo $this->Form->input('site_id', array('label' => 'Site', 'placeholder'=>''));
-	?>
-	</div>
-	<div class='col-12'>
-	<?php
-		echo $this->Form->input('ref_jawaz', array('label' => 'Réf. Jawaz', 'placeholder'=>''));
-	?>
-	</div>
-					<div class='submit-section'>
-	<button type="submit" class="btn btn-submit">
-		<i class="fa-solid fa-paper-plane"></i> Envoyer
-	</button>
-	</div><?php echo $this->Form->end(); ?>
-			</div>
-		</div>
-		<div class="col"></div>
-
-
-	</div>
-</div>
+<?php
+/** Nouveau badge Jawaz. Posts to TagjawazsController::add() (unchanged). Form: Elements/forms/tagjawaz.ctp */
+$this->assign('bodyClass', 'page-form');
+$this->assign('title', 'Nouveau badge Jawaz');
+$this->set('pageSubtitle', 'Enregistrez un badge de télépéage remis à un collaborateur.');
+echo $this->Html->link($this->Icon->svg('arrow-left') . ' Retour aux badges', array('action' => 'index'), array('class' => 'ui-back', 'escape' => false));
+echo $this->element('forms/tagjawaz', array('cancel' => array('action' => 'index'), 'isEdit' => false));

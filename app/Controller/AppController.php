@@ -42,6 +42,7 @@ class AppController extends Controller
 		'Icon',
 		'Nav',
 		'Ui',
+		'Fleet',
 	);
 
 	public function beforeFilter()

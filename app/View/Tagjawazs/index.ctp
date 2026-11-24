@@ -1,50 +1,84 @@
-<div class="tagjawazs index"></div>
-<div class="page-header">
-	<h1 class="title-page">Tagjawazs</h1>
-	<span class="slogan"></span>
-</div>
-<div class="col-md-5">
-	<div class="search-section">
-		<div class="input-group mb-3">
-			<span class="input-group-text" id="basic-addon1"><i class="fa-solid fa-magnifying-glass"></i></span>
-			<input type="text" class="form-control" id="search_input" placeholder="Rechercher" aria-label="Search">
-			<button class="btn btn-primary-rounded" type="button"><i class="fa-solid fa-magnifying-glass"></i> Rechercher</button>
-		</div>
+<?php
+/** Badges Jawaz (Admin). Data: TagjawazsController::index() (unchanged). Table on desktop, cards on phones. */
+$this->assign('title', 'Badges Jawaz');
+$this->set('pageSubtitle', 'Les badges de télépéage autoroutier remis aux collaborateurs.');
+$this->assign('pageActions', $this->Html->link($this->Icon->svg('plus') . ' Nouveau badge', array('action' => 'add'), array('class' => 'ui-btn ui-btn--primary', 'escape' => false)));
+$slug = function ($s) { return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower((string)$s)), '-'); };
+$sites = array();
+foreach ($tagjawazs as $row) {
+	$s = trim((string)($row['Site']['site'] ?? ''));
+	if ($s !== '') {
+		$sites[$s] = isset($sites[$s]) ? $sites[$s] + 1 : 1;
+	}
+}
+arsort($sites);
+usort($tagjawazs, function ($a, $b) { return strcasecmp((string)($a['User']['nom'] ?? ''), (string)($b['User']['nom'] ?? '')); });
+$total = count($tagjawazs);
+$mini = '<span class="mini-card mini-card--tag">' . $this->Icon->svg('ticket') . '</span>';
+?>
+<div class="ui-list" data-list data-present="table" data-noun="badge">
+	<div class="ui-listbar">
+		<label class="ui-search">
+			<span class="sr-only">Rechercher</span>
+			<?php echo $this->Icon->svg('search'); ?>
+			<input type="search" data-list-search placeholder="Collaborateur, site, référence…" autocomplete="off" enterkeyhint="search">
+		</label>
+		<?php if (count($sites) > 1): ?>
+			<div class="ui-chips" role="group" aria-label="Filtrer par site">
+				<button type="button" class="ui-chip" data-list-status="all" aria-pressed="true">Tous <span class="n"><?php echo $total; ?></span></button>
+				<?php foreach ($sites as $s => $n): ?>
+					<button type="button" class="ui-chip" data-list-status="<?php echo h($slug($s)); ?>" aria-pressed="false"><?php echo h($s); ?> <span class="n"><?php echo $n; ?></span></button>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+		<span class="ui-listbar__count" data-list-count aria-live="polite"><?php echo $total; ?> badges</span>
 	</div>
-</div>
-<div class="col-md-12 filter-section"></div>
-<div class="content-table">
-	<table class="table table-akdital">
-		<thead>
-			<tr>
-																								<th>Collaborateur</th>
-																				<th>Site</th>
-																				<th>Réf. Jawaz</th>
-													<th class="actions">Actions</th>
-			</tr>
-		</thead>
-		<tbody>
-			<?php foreach ($tagjawazs as $tagjawaz): ?>
-	<tr>
-		<td>
-			<?php echo $this->Html->link($tagjawaz['User']['nom'], array('controller' => 'users', 'action' => 'view', $tagjawaz['User']['id'])); ?>
-		</td>
-		<td>
-			<?php echo $this->Html->link($tagjawaz['Site']['site'], array('controller' => 'sites', 'action' => 'view', $tagjawaz['Site']['id'])); ?>
-		</td>
-		<td><?php echo $tagjawaz['Tagjawaz']['ref_jawaz']; ?></td>
-		<td class="actions">
-			<?php echo $this->Html->link(__('Voir'), array('action' => 'view', $tagjawaz['Tagjawaz']['id'])); ?> / 
-			<?php echo $this->Html->link(__('Modifier'), array('action' => 'edit', $tagjawaz['Tagjawaz']['id'])); ?> /
-			<?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $tagjawaz['Tagjawaz']['id']), array('confirm' => __('Supprimer cet élément (#%s) ? Cette action est définitive.', $tagjawaz['Tagjawaz']['id']))); ?>
-		</td>
-	</tr>
-<?php endforeach; ?>
-			<?php if (empty($tagjawazs)): ?>
-				<?php echo $this->element('empty_table', array('colspan' => 4)); ?>
-			<?php endif; ?>
-		</tbody>
-	</table>
-</div>
 
+	<?php if (!$total): ?>
+		<div class="ui-list-empty">
+			<?php echo $this->Icon->svg('ticket'); ?>
+			<b>Aucun badge Jawaz</b>
+			<p>Enregistrez les badges de télépéage remis aux collaborateurs.</p>
+			<?php echo $this->Html->link($this->Icon->svg('plus') . ' Nouveau badge', array('action' => 'add'), array('class' => 'ui-btn ui-btn--primary', 'escape' => false)); ?>
+		</div>
+	<?php else: ?>
+		<div class="ui-table-wrap">
+			<table class="ui-table ui-table--fleet">
+				<thead><tr><th>Badge</th><th>Collaborateur</th><th>Site</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+				<tbody>
+					<?php foreach ($tagjawazs as $row): $t = $row['Tagjawaz']; $u = $row['User']; $s = $row['Site'];
+						$search = $this->Ui->searchText(array($t['ref_jawaz'], $u['nom'] ?? '', $s['site'] ?? ''));
+					?>
+						<tr data-item data-status="<?php echo h($slug($s['site'] ?? '')); ?>" data-search="<?php echo $search; ?>">
+							<td><a class="car-cell" href="<?php echo $this->Html->url(array('action' => 'view', $t['id'])); ?>"><?php echo $mini; ?><span><b class="tnum"><?php echo $this->Fleet->cardNumber($t['ref_jawaz']); ?></b><small>Badge de télépéage</small></span></a></td>
+							<td><?php echo !empty($u['id']) ? '<span class="person-inline"><span class="ui-avatar">' . $this->Ui->initials($u['nom'], '') . '</span>' . h($u['nom']) . '</span>' : '—'; ?></td>
+							<td><?php echo h($s['site'] ?? '—'); ?></td>
+							<td class="actions">
+								<?php echo $this->Html->link($this->Icon->svg('pencil') . '<span class="sr-only">Modifier</span>', array('action' => 'edit', $t['id']), array('class' => 'ui-act', 'escape' => false, 'title' => 'Modifier')); ?>
+								<?php echo $this->Form->postLink($this->Icon->svg('trash-2') . '<span class="sr-only">Supprimer</span>', array('action' => 'delete', $t['id']), array('class' => 'ui-act ui-act--danger', 'escape' => false, 'title' => 'Supprimer', 'confirm' => 'Supprimer le badge ' . $t['ref_jawaz'] . ' ? Cette action est définitive.')); ?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<ul class="ui-cards">
+			<?php foreach ($tagjawazs as $row): $t = $row['Tagjawaz']; $u = $row['User']; $s = $row['Site'];
+				$search = $this->Ui->searchText(array($t['ref_jawaz'], $u['nom'] ?? '', $s['site'] ?? ''));
+			?>
+				<li data-item data-status="<?php echo h($slug($s['site'] ?? '')); ?>" data-search="<?php echo $search; ?>">
+					<a class="person" href="<?php echo $this->Html->url(array('action' => 'view', $t['id'])); ?>">
+						<?php echo $mini; ?>
+						<span class="person__main"><b><?php echo h($u['nom'] ?? '—'); ?></b><small class="tnum"><?php echo $this->Fleet->cardNumber($t['ref_jawaz']); ?><?php echo !empty($s['site']) ? ' · ' . h($s['site']) : ''; ?></small></span>
+						<?php echo $this->Icon->svg('chevron-right', 'ui-ico--sm chev'); ?>
+					</a>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<div class="ui-list-empty" data-list-noresult hidden>
+			<?php echo $this->Icon->svg('search'); ?>
+			<b>Aucun badge trouvé</b>
+			<p>Aucun badge ne correspond à cette recherche.</p>
+		</div>
+	<?php endif; ?>
 </div>

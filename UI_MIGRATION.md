@@ -32,7 +32,9 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 | 4 | Hôtels : listes + création | Reservations/agent_index, index, add | Directeur, Admin | ✅ fait (Elements/ui/hotel_list, sans jQuery ni CDN) |
 | 4 | Hôtels : détail | Reservations/view | Directeur, Admin | ✅ fait |
 | 4 | Hôtels : édition | Reservations/edit | Demandeur, Admin | ✅ fait |
-| 5 | Parc automobile | Voitures/*, Parc/*, Cartecarburants/*, Tagjawazs/*, Referentiels/* | Admin | 🟡 via le pont (calendrier : FullCalendar 3 + jQuery + moment en CDN) |
+| 5 | Parc automobile : véhicules | Voitures/index, view, add, edit | Admin | ✅ fait (échéance et kilométrage par véhicule, projection de dépassement, `FleetHelper`) |
+| 5 | Parc automobile : calendrier | Voitures/calendrier | Admin | ✅ fait (échéancier 12 mois rendu côté serveur ; FullCalendar, jQuery et moment retirés) |
+| 5 | Parc automobile : cartes, badges, prix, requêtes | Cartecarburants/*, Tagjawazs/*, Referentiels/*, Parc/* | Admin | ✅ fait (formulaires via `Elements/ui/field` + `Elements/forms/*`) |
 | 6 | Logements : liste, détail, confirmation | Appartements/index, view, success | Admin | ✅ fait (cartes photo, occupation lit par lit, filtre places libres / ville) |
 | 6 | Logements : affectation | Beneficiaires/add, index | Admin | ✅ fait (3 étapes, recherche AJAX avec jeton CSRF, sans jQuery ni CDN) |
 | 6 | Logements : reste | Appartements/add, edit ; Beneficiaires/view, edit ; Chambres/* | Admin | 🟡 via le pont |
@@ -51,13 +53,15 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 
 - [ ] **Font Awesome** : encore chargé en local (`css/fontawesome.css` + `webroot/webfonts`) pour les vues non migrées. Le supprimer quand plus aucune vue n'utilise `fa-`.
 - [ ] **lucide.min.js** (358 Ko) : chargé seulement dans `vide.ctp`. Le remplacer par le sprite, puis supprimer le fichier.
-- [ ] **CDN dans les vues** : Appartements/edit (Font Awesome CDN), Chambres/add + edit, Hotels/view, Voitures/calendrier.
+- [ ] **CDN dans les vues** : Appartements/edit (Font Awesome CDN), Chambres/add + edit, Hotels/view.
 - [ ] Quand plus aucun CDN ne reste : resserrer la CSP dans `AppController::_sendSecurityHeaders()` (retirer cdn.jsdelivr.net, cdnjs, code.jquery.com, fonts.googleapis/gstatic, site-assets.fontawesome.com).
 - [ ] **PWA** : `manifest.webmanifest`, icônes PNG 192 et 512 (générées depuis le logo), service worker qui ne met en cache que `/dist/` et `/img/`, jamais les pages authentifiées. Ajouter le type MIME `.webmanifest` dans `.htaccess`.
 - [ ] `sidebar_styles.css` : n'est plus utilisé que par `vide.ctp` ; à supprimer après la migration des pages publiques.
 - [ ] **Mode sombre** sur les vues non migrées : le pont `legacy.css` couvre les tableaux, cartes et champs ; les styles en ligne restants des anciennes vues restent clairs.
 
 - [ ] **Photos d’appartements** : avant l’étape 8, `AppartementsController::add()` enregistrait les tableaux d’upload bruts dans `images` au lieu des noms de fichiers. Corrigé (add, edit, deleteImage), mais les appartements déjà créés n’affichent pas de photo : rechargez leurs photos via Modifier.
+
+- [ ] **Données importées** : certains textes contiennent littéralement `??` à la place des accents (ex. statut `Bloqu??`, catégorie `Directeur P??le`). Ce n’est pas un problème d’affichage : il faut corriger ces valeurs en base.
 
 ## Build
 

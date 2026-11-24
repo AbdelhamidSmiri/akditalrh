@@ -21,7 +21,7 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 |---|---|---|---|---|
 | 0 | Shell + système de design | Layouts/default.ctp, Elements/shell/*, src/css, src/js | tous | ✅ fait |
 | 1 | Tableau de bord | Users/dashboard.ctp | Directeur, Agent, Admin | ✅ fait |
-| 2 | Connexion + MFA | Users/login.ctp, mfa_verify.ctp, mfa_setup.ctp, Layouts/login.ctp | tous | ⏳ à faire (layout passé sur les assets locaux, vues pas encore refaites) |
+| 2 | Connexion + MFA | Users/login.ctp, mfa_verify.ctp, mfa_setup.ctp, mfa_disable.ctp, Layouts/login.ctp | tous | ✅ fait (QR MFA généré localement, plus de qrserver.com) |
 | 3 | Billets : listes | Volreservations/agent_index, index, agence_index, agence_valider, agence_annuler | Directeur, Admin, Agence | ✅ fait (Elements/ui/flight_list) |
 | 3 | Billets : création | Volreservations/add | Directeur, Admin | ✅ fait (sans CDN, dates natives) |
 | 3 | Billets : édition / détail / émission | Volreservations/edit, view, agence_valide | tous | ⏳ (CDN flatpickr, lightGallery) |

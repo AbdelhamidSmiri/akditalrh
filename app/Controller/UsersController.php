@@ -538,9 +538,8 @@ class UsersController extends AppController
 
 		$username = AuthComponent::user('username');
 		$otpauth = Totp::provisioningUri($secret, $username);
-		$qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' . rawurlencode($otpauth);
-
-		$this->set(compact('secret', 'otpauth', 'qrUrl', 'title_for_layout', 'pageSubtitle'));
+		// The QR code is rendered in the browser from $otpauth (dist/qr.min.js); the secret is never sent to a third party.
+		$this->set(compact('secret', 'otpauth', 'title_for_layout', 'pageSubtitle'));
 	}
 
 	/**

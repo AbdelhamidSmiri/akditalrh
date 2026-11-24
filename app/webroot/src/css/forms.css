@@ -44,7 +44,8 @@
 .ui-field { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .ui-field > label, .ui-field__label { font-size: var(--fs-13); font-weight: 600; color: var(--ink-2); }
 .ui-field .opt { font-weight: 400; color: var(--ink-3); }
-.ui-input, .ui-field select, .ui-field textarea, .ui-field input[type="text"], .ui-field input[type="date"], .ui-field input[type="number"] {
+.ui-input, .ui-field select, .ui-field textarea, .ui-field input[type="text"], .ui-field input[type="date"], .ui-field input[type="number"],
+.ui-field input[type="password"], .ui-field input[type="email"], .ui-field input[type="search"], .ui-field input[type="tel"] {
   width: 100%; min-height: 44px; padding: 0 12px; border-radius: var(--r-2); border: 1px solid var(--line-strong);
   background: var(--surface); color: var(--ink); font: 400 var(--fs-15)/1.3 var(--font-ui);
   transition: border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);

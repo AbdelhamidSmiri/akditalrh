@@ -30,8 +30,16 @@ $pageSubtitle = isset($pageSubtitle) ? $pageSubtitle : '';
 							<p><?php echo h($pageSubtitle); ?></p>
 						<?php endif; ?>
 					</div>
-					<?php if ($this->fetch('pageActions')): ?>
-						<div class="ui-pagehead__actions"><?php echo $this->fetch('pageActions'); ?></div>
+					<?php
+					$headActions = $this->fetch('pageActions');
+					if ($headActions === '') {
+						foreach ($this->Nav->pageActions() as $pa) {
+							$headActions .= $this->Html->link($this->Icon->svg($pa['icon']) . ' ' . h($pa['label']), $pa['url'], array('class' => 'ui-btn ' . ($pa['primary'] ? 'ui-btn--primary' : 'ui-btn--secondary'), 'escape' => false));
+						}
+					}
+					?>
+					<?php if ($headActions !== ''): ?>
+						<div class="ui-pagehead__actions"><?php echo $headActions; ?></div>
 					<?php endif; ?>
 				</header>
 

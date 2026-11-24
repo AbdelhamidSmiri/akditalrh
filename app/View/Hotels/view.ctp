@@ -336,7 +336,7 @@
 					<?php if (!empty($hotel['Hotel']['region'])) { ?>
 						<div class="col-md-4">
 							<div class="info">
-								<label><?php echo __('Region'); ?></label>
+								<label><?php echo __('Région'); ?></label>
 								<span><?php echo h($hotel['Hotel']['region']); ?></span>
 							</div>
 						</div>
@@ -385,7 +385,7 @@
 					<?php if (!empty($hotel['Hotel']['mail'])) { ?>
 						<div class="col-md-4">
 							<div class="info">
-								<label><?php echo __('Email'); ?></label>
+								<label><?php echo __('E-mail'); ?></label>
 								<span class="mails">
 									<?php
 									$mailArray = explode(';', $hotel['Hotel']['mail']);

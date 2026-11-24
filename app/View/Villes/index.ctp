@@ -14,7 +14,7 @@
 	<table class="table table-akdital">
 		<thead>
 			<tr>
-				<th>ville</th>
+				<th>Ville</th>
 				<th class="actions">Actions</th>
 			</tr>
 		</thead>

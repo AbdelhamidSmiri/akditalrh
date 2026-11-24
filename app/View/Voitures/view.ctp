@@ -16,7 +16,7 @@
 				<div class="row row-gap-3">
 					<div class="col-md-3">
 	<div class="info">
-		<label>User</label>
+		<label>Collaborateur</label>
 		<span>
 			<?php echo $this->Html->link($voiture['User']['nom'], array('controller' => 'users', 'action' => 'view', $voiture['User']['id'])); ?>
 		</span>
@@ -24,7 +24,7 @@
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Ste Location'); ?></label>
+		<label><?php echo __('Société de location'); ?></label>
 		<span><?php echo h($voiture['Voiture']['ste_location']); ?></span>
 	</div>
 </div>
@@ -42,37 +42,37 @@
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Modele'); ?></label>
+		<label><?php echo __('Modèle'); ?></label>
 		<span><?php echo h($voiture['Voiture']['modele']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Valeur Locative Ht'); ?></label>
+		<label><?php echo __('Valeur locative HT'); ?></label>
 		<span><?php echo h($voiture['Voiture']['valeur_locative_ht']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Duree Mois'); ?></label>
+		<label><?php echo __('Durée (mois)'); ?></label>
 		<span><?php echo h($voiture['Voiture']['duree_mois']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Km'); ?></label>
+		<label><?php echo __('Km inclus'); ?></label>
 		<span><?php echo h($voiture['Voiture']['km']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Cout Km Suplm Ttc'); ?></label>
+		<label><?php echo __('Coût km suppl. TTC'); ?></label>
 		<span><?php echo h($voiture['Voiture']['cout_km_suplm_ttc']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Nbr Pneus'); ?></label>
+		<label><?php echo __('Pneus'); ?></label>
 		<span><?php echo h($voiture['Voiture']['nbr_pneus']); ?></span>
 	</div>
 </div>
@@ -84,7 +84,7 @@
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Categorie Vr'); ?></label>
+		<label><?php echo __('Catégorie VR'); ?></label>
 		<span><?php echo h($voiture['Voiture']['categorie_vr']); ?></span>
 	</div>
 </div>
@@ -96,19 +96,19 @@
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Fin Contrat'); ?></label>
+		<label><?php echo __('Fin de contrat'); ?></label>
 		<span><?php echo h($voiture['Voiture']['fin_contrat']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Km Actuel'); ?></label>
+		<label><?php echo __('Km actuel'); ?></label>
 		<span><?php echo h($voiture['Voiture']['km_actuel']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Created'); ?></label>
+		<label><?php echo __('Créé le'); ?></label>
 		<span><?php echo h($voiture['Voiture']['created']); ?></span>
 	</div>
 </div>

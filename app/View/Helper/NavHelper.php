@@ -166,6 +166,35 @@ class NavHelper extends AppHelper
 		return $out;
 	}
 
+	/**
+	 * Generic header actions for admin CRUD screens that do not render their own:
+	 * "Ajouter" on index, "Modifier" on view. Admin only; screens with their own buttons are not listed.
+	 * @return array of array(label, icon, url, primary)
+	 */
+	public function pageActions()
+	{
+		if (!$this->isAdmin()) {
+			return array();
+		}
+		$add = array(
+			'roles' => 'Nouveau rôle', 'sites' => 'Nouveau site', 'villes' => 'Nouvelle ville',
+			'hotelprices' => 'Nouveau tarif', 'chambres' => 'Nouvelle chambre', 'voitures' => 'Nouveau véhicule',
+			'cartecarburants' => 'Nouvelle carte carburant', 'tagjawazs' => 'Nouveau badge Jawaz',
+			'referentiels' => 'Nouveau prix de référence', 'appartements' => 'Nouvel appartement',
+		);
+		$editOnView = array('roles', 'sites', 'villes', 'hotelprices', 'voitures', 'cartecarburants', 'tagjawazs', 'referentiels', 'users');
+		$c = strtolower($this->request->params['controller']);
+		$a = strtolower($this->request->params['action']);
+		$pass = isset($this->request->params['pass'][0]) ? $this->request->params['pass'][0] : null;
+		if ($a === 'index' && isset($add[$c])) {
+			return array(array('label' => $add[$c], 'icon' => 'plus', 'url' => array('controller' => $c, 'action' => 'add'), 'primary' => true));
+		}
+		if ($a === 'view' && $pass !== null && in_array($c, $editOnView, true)) {
+			return array(array('label' => 'Modifier', 'icon' => 'pencil', 'url' => array('controller' => $c, 'action' => 'edit', $pass), 'primary' => false));
+		}
+		return array();
+	}
+
 	/* ---------- active state ---------- */
 
 	/** @return string controller/action of the current request */

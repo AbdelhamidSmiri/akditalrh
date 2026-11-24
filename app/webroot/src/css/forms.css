@@ -13,7 +13,7 @@
 .ui-steps li + li { border-left: 1px solid var(--line); }
 .ui-steps li::before {
   content: counter(step); flex: none; width: 26px; height: 26px; border-radius: var(--r-1); display: grid; place-items: center;
-  font: 700 var(--fs-14)/1 var(--font-head); background: var(--surface-2); color: var(--ink-3); border: 1px solid var(--line);
+  font: 650 var(--fs-14)/1 var(--font-head); background: var(--surface-2); color: var(--ink-3); border: 1px solid var(--line);
   transition: background var(--t-med), color var(--t-med), border-color var(--t-med);
 }
 .ui-steps li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -27,7 +27,7 @@
 .ui-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-3); }
 .ui-panel[hidden] { display: none; }
 .ui-panel__head { padding: var(--s-5) var(--s-5) 0; }
-.ui-panel__head h2 { margin: 0; font: 700 var(--fs-20)/1.2 var(--font-head); letter-spacing: .01em; color: var(--ink); }
+.ui-panel__head h2 { margin: 0; font: 650 var(--fs-20)/1.2 var(--font-head); letter-spacing: .01em; color: var(--ink); }
 .ui-panel__head p { margin: 4px 0 0; color: var(--ink-3); font-size: var(--fs-14); }
 .ui-panel__body { padding: var(--s-5); display: grid; gap: var(--s-4); }
 .ui-panel__foot {
@@ -148,12 +148,12 @@
 .ui-choice__media--empty { display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--brand-drop-2), var(--brand-navy)); }
 .ui-choice__media--empty .ui-ico { width: 34px; height: 34px; opacity: .85; }
 .ui-choice__body { padding: 12px 14px; display: grid; gap: 4px; }
-.ui-choice__title { font: 700 var(--fs-16)/1.25 var(--font-head); letter-spacing: .01em; color: var(--ink); }
+.ui-choice__title { font: 650 var(--fs-16)/1.25 var(--font-head); letter-spacing: .01em; color: var(--ink); }
 .ui-choice__meta { font-size: var(--fs-12); color: var(--ink-3); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .ui-choice__meta .ui-ico { width: 13px; height: 13px; }
 .ui-stars { color: var(--warn-dot); letter-spacing: 1px; font-size: var(--fs-13); }
 .ui-choice__price { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
-.ui-choice__price b { font: 700 var(--fs-24)/1 var(--font-head); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.ui-choice__price b { font: 650 var(--fs-24)/1 var(--font-head); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .ui-choice__price small { color: var(--ink-3); font-size: var(--fs-12); }
 .ui-choice__total { font-size: var(--fs-12); color: var(--ink-2); }
 .ui-choice__note { font-size: var(--fs-12); color: var(--ink-3); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -163,7 +163,7 @@
 
 /* Summary rail */
 .ui-summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-3); overflow: hidden; }
-.ui-summary__head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); font: 700 var(--fs-15)/1 var(--font-head); letter-spacing: .04em; text-transform: uppercase; }
+.ui-summary__head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); font: 600 var(--fs-15)/1.2 var(--font-head); }
 .ui-summary__head .ui-module__count { min-width: 32px; height: 32px; margin: -12px 0 -12px -16px; align-self: stretch; height: auto; }
 .ui-summary dl { margin: 0; padding: 6px 16px 12px; display: grid; gap: 0; }
 .ui-summary dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: var(--fs-13); }
@@ -173,7 +173,7 @@
 .ui-summary dd.is-empty { color: var(--ink-3); font-weight: 400; }
 .ui-summary__total { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 16px; background: var(--accent-soft); border-top: 1px solid var(--line); }
 .ui-summary__total span { font-size: var(--fs-13); color: var(--ink-2); }
-.ui-summary__total b { font: 700 var(--fs-24)/1 var(--font-head); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.ui-summary__total b { font: 650 var(--fs-24)/1 var(--font-head); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .ui-summary__note { padding: 10px 16px 14px; font-size: var(--fs-12); color: var(--ink-3); display: flex; gap: 8px; }
 .ui-summary__note .ui-ico { width: 14px; height: 14px; flex: none; margin-top: 2px; }
 

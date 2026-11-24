@@ -16,47 +16,47 @@
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('user_id', array('placeholder'=>''));
+		echo $this->Form->input('user_id', array('label' => 'Collaborateur', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('site_id', array('placeholder'=>''));
+		echo $this->Form->input('site_id', array('label' => 'Site', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('prestataire', array('placeholder'=>''));
+		echo $this->Form->input('prestataire', array('label' => 'Prestataire', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('identifiant', array('placeholder'=>''));
+		echo $this->Form->input('identifiant', array('label' => 'Identifiant', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('carte_labelle', array('placeholder'=>''));
+		echo $this->Form->input('carte_labelle', array('label' => 'Libellé de la carte', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('utilisateur', array('placeholder'=>''));
+		echo $this->Form->input('utilisateur', array('label' => 'Utilisateur', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('nv_plafond', array('placeholder'=>''));
+		echo $this->Form->input('nv_plafond', array('label' => 'Nouveau plafond', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('type_mt', array('placeholder'=>''));
+		echo $this->Form->input('type_mt', array('label' => 'Type MT', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('status', array('placeholder'=>''));
+		echo $this->Form->input('status', array('label' => 'Statut', 'placeholder'=>''));
 	?>
 	</div>
 					<div class='submit-section'>

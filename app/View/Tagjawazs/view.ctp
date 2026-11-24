@@ -32,7 +32,7 @@
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Ref Jawaz'); ?></label>
+		<label><?php echo __('Réf. Jawaz'); ?></label>
 		<span><?php echo h($tagjawaz['Tagjawaz']['ref_jawaz']); ?></span>
 	</div>
 </div>

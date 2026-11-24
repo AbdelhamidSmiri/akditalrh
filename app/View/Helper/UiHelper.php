@@ -29,6 +29,20 @@ class UiHelper extends AppHelper
 	}
 
 	/**
+	 * "mardi 24 novembre" (today by default).
+	 */
+	public function longDate($value = null)
+	{
+		$ts = $value === null ? time() : $this->ts($value);
+		if ($ts === null) {
+			return '';
+		}
+		$days = array('dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi');
+		$months = array(1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre');
+		return h($days[(int)date('w', $ts)] . ' ' . (int)date('j', $ts) . ' ' . $months[(int)date('n', $ts)]);
+	}
+
+	/**
 	 * Machine-readable date for <time datetime>.
 	 */
 	public function iso($value)

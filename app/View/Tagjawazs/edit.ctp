@@ -16,17 +16,17 @@
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('user_id', array('placeholder'=>''));
+		echo $this->Form->input('user_id', array('label' => 'Collaborateur', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('site_id', array('placeholder'=>''));
+		echo $this->Form->input('site_id', array('label' => 'Site', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('ref_jawaz', array('placeholder'=>''));
+		echo $this->Form->input('ref_jawaz', array('label' => 'Réf. Jawaz', 'placeholder'=>''));
 	?>
 	</div>
 					<div class='submit-section'>

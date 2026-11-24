@@ -9,9 +9,10 @@ body.app {
   background: var(--ground);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: var(--fs-14);
-  line-height: 1.5;
-  font-feature-settings: "cv11" 1, "ss03" 1;
+  font-size: var(--fs-15);
+  line-height: 1.55;
+  font-weight: 400;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }

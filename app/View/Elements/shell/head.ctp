@@ -20,7 +20,7 @@ $asset = function ($path) {
 	<title><?php echo h(strip_tags((string)$this->fetch('title'))); ?> · MGR Akdital</title>
 	<link rel="icon" type="image/png" href="<?php echo $this->request->webroot; ?>img/favicon.png">
 	<link rel="apple-touch-icon" href="<?php echo $this->request->webroot; ?>img/favicon.png">
-	<link rel="preload" href="<?php echo $this->request->webroot; ?>dist/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="<?php echo $this->request->webroot; ?>dist/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 	<script>
 		/* Apply a pinned theme before first paint (no flash). */
 		try { var t = localStorage.getItem('mgr-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}

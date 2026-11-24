@@ -69,7 +69,7 @@
 
 .ui-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .ui-nav__label {
-  font: 600 var(--fs-12)/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase;
+  font: 600 var(--fs-12)/1 var(--font-head);
   color: var(--ink-3); padding: var(--s-4) var(--s-3) var(--s-2);
 }
 .ui-nav a, .ui-nav summary {
@@ -96,7 +96,7 @@
 .app-main { min-width: 0; padding: var(--s-6) var(--s-6) var(--s-10); }
 .app-main__inner { max-width: 1440px; margin: 0 auto; }
 .ui-pagehead { display: flex; align-items: flex-end; gap: var(--s-4); margin-bottom: var(--s-5); flex-wrap: wrap; }
-.ui-pagehead h1 { margin: 0; font: 700 var(--fs-30)/1.1 var(--font-head); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.ui-pagehead h1 { margin: 0; font: 650 var(--fs-30)/1.1 var(--font-head); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
 .ui-pagehead p { margin: 6px 0 0; color: var(--ink-3); font-size: var(--fs-14); max-width: 70ch; }
 .ui-pagehead__actions { margin-left: auto; display: flex; gap: var(--s-2); flex-wrap: wrap; }
 
@@ -110,7 +110,7 @@
   .app-top__brand img.logo-mark { display: block; height: 30px; }
   .app-top__bar { padding: 0 var(--s-3) 0 var(--s-3); }
   .app-top__crumb { display: none; }
-  .app-top__title { display: block; font: 700 var(--fs-18)/1.2 var(--font-head); letter-spacing: .005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .app-top__title { display: block; font: 650 var(--fs-18)/1.2 var(--font-head); letter-spacing: .005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .app-top__actions .app-desktop-only, .ui-user__who { display: none; }
   .ui-user > summary { padding: 4px; }
   .ui-user__menu { display: none; }
@@ -121,7 +121,8 @@
   .ui-pagehead { padding: 0 var(--s-4); margin-bottom: var(--s-4); }
   .ui-pagehead h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } /* the app bar shows the title */
   .ui-pagehead p { margin: 0; font-size: var(--fs-13); }
-  .ui-pagehead__actions { display: none; }
+  .ui-pagehead__actions { margin-left: 0; width: 100%; }
+  .ui-pagehead__actions .ui-btn { flex: 1; }
   .app-mobile-only { display: initial; }
 
   .app-tabbar {

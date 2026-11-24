@@ -34,7 +34,7 @@
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Email'); ?></label>
+							<label><?php echo __('E-mail'); ?></label>
 							<span><?php echo h($beneficiaire['Beneficiaire']['mail']); ?></span>
 						</div>
 					</div>
@@ -46,7 +46,7 @@
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Status'); ?></label>
+							<label><?php echo __('Statut'); ?></label>
 							<span><?php echo h($beneficiaire['Beneficiaire']['status']); ?></span>
 						</div>
 					</div>
@@ -87,7 +87,7 @@
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Date Fin'); ?></label>
+							<label><?php echo __('Date de fin'); ?></label>
 							<span><?php echo h($beneficiaire['Beneficiaire']['date_fin']); ?></span>
 						</div>
 					</div>
@@ -99,7 +99,7 @@
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Created'); ?></label>
+							<label><?php echo __('Créé le'); ?></label>
 							<span><?php echo h($beneficiaire['Beneficiaire']['created']); ?></span>
 						</div>
 					</div>

@@ -17,9 +17,9 @@
 	<table class="table table-akdital">
 		<thead>
 			<tr>
-																								<th>user_id</th>
-																				<th>site_id</th>
-																				<th>ref_jawaz</th>
+																								<th>Collaborateur</th>
+																				<th>Site</th>
+																				<th>Réf. Jawaz</th>
 													<th class="actions">Actions</th>
 			</tr>
 		</thead>
@@ -34,9 +34,9 @@
 		</td>
 		<td><?php echo $tagjawaz['Tagjawaz']['ref_jawaz']; ?></td>
 		<td class="actions">
-			<?php echo $this->Html->link(__('View'), array('action' => 'view', $tagjawaz['Tagjawaz']['id'])); ?> / 
-			<?php echo $this->Html->link(__('Edit'), array('action' => 'edit', $tagjawaz['Tagjawaz']['id'])); ?> /
-			<?php echo $this->Form->postLink(__('Delete'), array('action' => 'delete', $tagjawaz['Tagjawaz']['id']), array('confirm' => __('Are you sure you want to delete # %s?', $tagjawaz['Tagjawaz']['id']))); ?>
+			<?php echo $this->Html->link(__('Voir'), array('action' => 'view', $tagjawaz['Tagjawaz']['id'])); ?> / 
+			<?php echo $this->Html->link(__('Modifier'), array('action' => 'edit', $tagjawaz['Tagjawaz']['id'])); ?> /
+			<?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $tagjawaz['Tagjawaz']['id']), array('confirm' => __('Supprimer cet élément (#%s) ? Cette action est définitive.', $tagjawaz['Tagjawaz']['id']))); ?>
 		</td>
 	</tr>
 <?php endforeach; ?>

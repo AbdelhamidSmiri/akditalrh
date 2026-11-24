@@ -16,7 +16,7 @@ body.auth { margin: 0; min-height: 100dvh; background: var(--surface); color: va
 .auth-visual > *:not(picture) { position: relative; z-index: 1; }
 .auth-visual__logo img { height: 44px; width: auto; display: block; }
 .auth-visual__copy { margin-top: auto; max-width: 30rem; }
-.auth-visual__copy h2 { margin: 0; font: 700 2.5rem/1.08 var(--font-head); letter-spacing: -.005em; text-wrap: balance; }
+.auth-visual__copy h2 { margin: 0; font: 650 2.5rem/1.08 var(--font-head); letter-spacing: -.005em; text-wrap: balance; }
 .auth-visual__copy p { margin: 14px 0 0; font-size: var(--fs-16); line-height: 1.55; color: rgba(255, 255, 255, .86); max-width: 28rem; }
 .auth-modules { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--r-3); overflow: hidden; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .auth-modules li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: rgba(14, 23, 52, .55); font-size: var(--fs-13); font-weight: 500; }
@@ -28,7 +28,7 @@ body.auth { margin: 0; min-height: 100dvh; background: var(--surface); color: va
 .auth-card { width: 100%; max-width: 400px; margin: 0 auto; }
 .auth-card__logo { display: block; height: 46px; width: auto; margin-bottom: 36px; }
 .auth-card__logo.logo-dark { display: none; }
-.auth-card h1 { margin: 0; font: 700 2rem/1.1 var(--font-head); color: var(--ink); letter-spacing: -.005em; }
+.auth-card h1 { margin: 0; font: 650 2rem/1.1 var(--font-head); color: var(--ink); letter-spacing: -.005em; }
 .auth-card__lead { margin: 8px 0 28px; color: var(--ink-3); font-size: var(--fs-15); line-height: 1.5; }
 .auth-form { display: grid; gap: var(--s-4); }
 .auth-form .ui-field input { min-height: 50px; font-size: var(--fs-16); }
@@ -57,7 +57,7 @@ body.auth { margin: 0; min-height: 100dvh; background: var(--surface); color: va
 
 /* One-time code */
 .otp-input {
-  width: 100%; height: 64px; text-align: center; font: 700 2rem/1 var(--font-head) !important; letter-spacing: .5em !important;
+  width: 100%; height: 64px; text-align: center; font: 650 2rem/1 var(--font-head) !important; letter-spacing: .5em !important;
   padding-left: .5em !important; font-variant-numeric: tabular-nums; border-radius: var(--r-3) !important;
 }
 .otp-hint { display: flex; align-items: center; gap: 8px; font-size: var(--fs-13); color: var(--ink-3); }
@@ -73,7 +73,7 @@ body.auth { margin: 0; min-height: 100dvh; background: var(--surface); color: va
 .mfa-steps > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; counter-increment: mfa; }
 .mfa-steps > li::before {
   content: counter(mfa); width: 32px; height: 32px; border-radius: var(--r-1); display: grid; place-items: center;
-  background: var(--accent-fill); color: #fff; font: 700 var(--fs-16)/1 var(--font-head);
+  background: var(--accent-fill); color: #fff; font: 650 var(--fs-16)/1 var(--font-head);
 }
 .mfa-steps h3 { margin: 4px 0 4px; font-size: var(--fs-15); font-weight: 600; }
 .mfa-steps p { margin: 0; color: var(--ink-3); font-size: var(--fs-13); line-height: 1.5; }

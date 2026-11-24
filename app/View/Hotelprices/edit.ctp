@@ -16,22 +16,22 @@
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('hotel_id', array('placeholder'=>''));
+		echo $this->Form->input('hotel_id', array('label' => 'Hôtel', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('date_debut', array('placeholder'=>''));
+		echo $this->Form->input('date_debut', array('label' => 'Date de début', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('date_fin', array('placeholder'=>''));
+		echo $this->Form->input('date_fin', array('label' => 'Date de fin', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('prix', array('placeholder'=>''));
+		echo $this->Form->input('prix', array('label' => 'Prix', 'placeholder'=>''));
 	?>
 	</div>
 					<div class='submit-section'>

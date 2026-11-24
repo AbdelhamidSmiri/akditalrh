@@ -44,7 +44,7 @@
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Carte Labelle'); ?></label>
+		<label><?php echo __('Libellé de la carte'); ?></label>
 		<span><?php echo h($cartecarburant['Cartecarburant']['carte_labelle']); ?></span>
 	</div>
 </div>
@@ -56,25 +56,25 @@
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Nv Plafond'); ?></label>
+		<label><?php echo __('Nouveau plafond'); ?></label>
 		<span><?php echo h($cartecarburant['Cartecarburant']['nv_plafond']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Type Mt'); ?></label>
+		<label><?php echo __('Type MT'); ?></label>
 		<span><?php echo h($cartecarburant['Cartecarburant']['type_mt']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Status'); ?></label>
+		<label><?php echo __('Statut'); ?></label>
 		<span><?php echo h($cartecarburant['Cartecarburant']['status']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Created'); ?></label>
+		<label><?php echo __('Créé le'); ?></label>
 		<span><?php echo h($cartecarburant['Cartecarburant']['created']); ?></span>
 	</div>
 </div>

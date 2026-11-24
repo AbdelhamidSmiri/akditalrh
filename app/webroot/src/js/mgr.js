@@ -285,6 +285,40 @@ function wireFlows(root = document) {
   });
 }
 
+/* ---------- Legacy tables: phone cards (data-label) + action links as buttons ---------- */
+const ACTIONS = [
+  { re: /^(voir|détails?|voir détails|consulter|view)$/i, icon: 'eye', cls: '' },
+  { re: /^(modifier|edit|éditer)$/i, icon: 'pencil', cls: '' },
+  { re: /^(supprimer|delete|effacer)$/i, icon: 'trash-2', cls: 'ui-act--danger' },
+  { re: /^(valider|accepter|traiter)$/i, icon: 'check', cls: 'ui-act--primary' },
+];
+function enhanceLegacyTables(root = document) {
+  const sprite = spriteBase();
+  root.querySelectorAll('table.table-akdital').forEach((table) => {
+    if (table.dataset.enhanced) return;
+    table.dataset.enhanced = '1';
+    table.classList.add('is-cards');
+    const heads = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+    table.querySelectorAll('tbody tr').forEach((tr) => {
+      Array.from(tr.children).forEach((td, i) => {
+        if (td.tagName === 'TD' && !td.hasAttribute('colspan') && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i] || '');
+      });
+    });
+    table.querySelectorAll('td.actions').forEach((td) => {
+      // drop the " / " separators between links
+      Array.from(td.childNodes).forEach((n) => { if (n.nodeType === 3 && /^[\s/|]*$/.test(n.textContent)) n.remove(); });
+      td.querySelectorAll('a').forEach((a) => {
+        if (a.classList.contains('ui-act') || a.querySelector('svg')) return;
+        const label = a.textContent.trim();
+        const hit = ACTIONS.find((x) => x.re.test(label));
+        a.classList.add('ui-act');
+        if (hit && hit.cls) a.classList.add(hit.cls);
+        if (hit) a.insertAdjacentHTML('afterbegin', `<svg class="ui-ico" aria-hidden="true"><use href="${sprite}#${hit.icon}"></use></svg>`);
+      });
+    });
+  });
+}
+
 /* ---------- Image viewer: <a data-viewer href="img"> opens in-page; PDFs keep target=_blank ---------- */
 function openViewer(link) {
   let d = document.getElementById('ui-viewer');
@@ -343,6 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
   armToasts();
   wireChipFilters();
   wireLists();
+  enhanceLegacyTables();
   wireUploads();
   wireFlows();
   // Close sheets when following a link inside them (bfcache restores would otherwise show them open)

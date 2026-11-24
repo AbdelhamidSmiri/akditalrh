@@ -29,7 +29,7 @@
                 </div>
                 <div class='col-12'>
                     <?php
-                    echo $this->Form->input('ville_id', array('placeholder' => ''));
+                    echo $this->Form->input('ville_id', array('label' => 'Ville', 'placeholder' => ''));
                     ?>
                     <div class="message-error ville-error">
                         Veuillez sélectionner une ville.

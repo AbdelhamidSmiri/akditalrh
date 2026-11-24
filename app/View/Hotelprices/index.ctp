@@ -18,11 +18,11 @@
 	<table class="table table-akdital">
 		<thead>
 			<tr>
-				<th>hotel_id</th>
-				<th>date_debut</th>
-				<th>date_fin</th>
-				<th>prix</th>
-				<th>created</th>
+				<th>Hôtel</th>
+				<th>Date de début</th>
+				<th>Date de fin</th>
+				<th>Prix</th>
+				<th>Créé le</th>
 				<th class="actions">Actions</th>
 			</tr>
 		</thead>
@@ -37,11 +37,11 @@
 					<td><?php echo $hotelprice['Hotelprice']['prix']; ?></td>
 					<td><?php echo $hotelprice['Hotelprice']['created']; ?></td>
 					<td class="actions">
-						<?php echo $this->Html->link(__('View'), array('action' => 'view', $hotelprice['Hotelprice']['id'])); ?>
+						<?php echo $this->Html->link(__('Voir'), array('action' => 'view', $hotelprice['Hotelprice']['id'])); ?>
 						/
-						<?php echo $this->Html->link(__('Edit'), array('action' => 'edit', $hotelprice['Hotelprice']['id'])); ?>
+						<?php echo $this->Html->link(__('Modifier'), array('action' => 'edit', $hotelprice['Hotelprice']['id'])); ?>
 						/
-						<?php echo $this->Form->postLink(__('Delete'), array('action' => 'delete', $hotelprice['Hotelprice']['id']), array('confirm' => __('Are you sure you want to delete # %s?', $hotelprice['Hotelprice']['id']))); ?>
+						<?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $hotelprice['Hotelprice']['id']), array('confirm' => __('Supprimer cet élément (#%s) ? Cette action est définitive.', $hotelprice['Hotelprice']['id']))); ?>
 					</td>
 				</tr>
 			<?php endforeach; ?>

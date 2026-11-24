@@ -17,6 +17,9 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 
 ## Écrans
 
+> Depuis l’étape 6, **toutes** les vues non réécrites (Parc, Appartements, Paramètres…) passent par le pont `src/css/legacy.css` + `enhanceLegacyTables()` (mgr.js) : tableaux en cartes sur téléphone, boutons d’action, formulaires et fiches au style MGR, libellés de colonnes traduits. Les lignes ⏳ ci-dessous restent à réécrire à la main pour aller plus loin (composants dédiés).
+
+
 | # | Écran | Fichiers | Rôles | État |
 |---|---|---|---|---|
 | 0 | Shell + système de design | Layouts/default.ctp, Elements/shell/*, src/css, src/js | tous | ✅ fait |
@@ -29,12 +32,15 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 | 4 | Hôtels : listes + création | Reservations/agent_index, index, add | Directeur, Admin | ✅ fait (Elements/ui/hotel_list, sans jQuery ni CDN) |
 | 4 | Hôtels : détail | Reservations/view | Directeur, Admin | ✅ fait |
 | 4 | Hôtels : édition | Reservations/edit | Demandeur, Admin | ✅ fait |
-| 5 | Parc automobile | Voitures/*, Parc/*, Cartecarburants/*, Tagjawazs/*, Referentiels/* | Admin | ⏳ (calendrier : FullCalendar 3 + jQuery + moment en CDN) |
-| 6 | Appartements | Appartements/*, Beneficiaires/*, Chambres/* | Admin | ⏳ |
-| 7 | Paramètres | Users/index, add, edit, view ; Roles/* ; Sites/* ; Villes/* ; Hotels/* ; Hotelprices/* | Admin | ⏳ |
+| 5 | Parc automobile | Voitures/*, Parc/*, Cartecarburants/*, Tagjawazs/*, Referentiels/* | Admin | 🟡 via le pont (calendrier : FullCalendar 3 + jQuery + moment en CDN) |
+| 6 | Appartements | Appartements/*, Beneficiaires/*, Chambres/* | Admin | 🟡 via le pont |
+| 7 | Paramètres : utilisateurs (liste) | Users/index | Admin | ✅ fait (avatars, rôles, recherche) |
+| 7 | Paramètres : reste | Users/add, edit, view ; Roles/* ; Sites/* ; Villes/* ; Hotels/* ; Hotelprices/* | Admin | 🟡 via le pont |
 | – | Pages publiques hôtels (accepter / refuser) | Layouts/vide.ctp + vues Reservations | hôtels (lien e-mail) | ⏳ |
 
 ## Dette restante (globale)
+
+- [ ] **XSS** : plusieurs vues baked affichent des champs sans `h()` (ex. Sites/index : ville, adresse, téléphone, mail). À échapper lors de la réécriture.
 
 - [ ] **Assignation de masse sur edit** : `VolreservationsController::edit()` et `ReservationsController::edit()` enregistrent tous les champs postés (statut, user_id, fichiers…). Les nouveaux formulaires n’envoient que les champs prévus, mais le serveur devrait limiter les champs par rôle (`fieldList`).
 

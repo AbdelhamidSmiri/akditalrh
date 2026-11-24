@@ -17,22 +17,22 @@
 	<table class="table table-akdital">
 		<thead>
 			<tr>
-																								<th>user_id</th>
-																				<th>ste_location</th>
-																				<th>immatriculation</th>
-																				<th>marque</th>
-																				<th>modele</th>
-																				<th>valeur_locative_ht</th>
-																				<th>duree_mois</th>
-																				<th>km</th>
-																				<th>cout_km_suplm_ttc</th>
-																				<th>nbr_pneus</th>
-																				<th>service_link</th>
-																				<th>categorie_vr</th>
-																				<th>livraison</th>
-																				<th>fin_contrat</th>
-																				<th>km_actuel</th>
-																				<th>created</th>
+																								<th>Collaborateur</th>
+																				<th>Société de location</th>
+																				<th>Immatriculation</th>
+																				<th>Marque</th>
+																				<th>Modèle</th>
+																				<th>Valeur locative HT</th>
+																				<th>Durée (mois)</th>
+																				<th>Km inclus</th>
+																				<th>Coût km suppl. TTC</th>
+																				<th>Pneus</th>
+																				<th>Service Link</th>
+																				<th>Catégorie VR</th>
+																				<th>Livraison</th>
+																				<th>Fin de contrat</th>
+																				<th>Km actuel</th>
+																				<th>Créé le</th>
 																						<th class="actions">Actions</th>
 			</tr>
 		</thead>
@@ -58,9 +58,9 @@
 		<td><?php echo $voiture['Voiture']['km_actuel']; ?></td>
 		<td><?php echo $voiture['Voiture']['created']; ?></td>
 		<td class="actions">
-			<?php echo $this->Html->link(__('View'), array('action' => 'view', $voiture['Voiture']['id'])); ?> / 
-			<?php echo $this->Html->link(__('Edit'), array('action' => 'edit', $voiture['Voiture']['id'])); ?> /
-			<?php echo $this->Form->postLink(__('Delete'), array('action' => 'delete', $voiture['Voiture']['id']), array('confirm' => __('Are you sure you want to delete # %s?', $voiture['Voiture']['id']))); ?>
+			<?php echo $this->Html->link(__('Voir'), array('action' => 'view', $voiture['Voiture']['id'])); ?> / 
+			<?php echo $this->Html->link(__('Modifier'), array('action' => 'edit', $voiture['Voiture']['id'])); ?> /
+			<?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $voiture['Voiture']['id']), array('confirm' => __('Supprimer cet élément (#%s) ? Cette action est définitive.', $voiture['Voiture']['id']))); ?>
 		</td>
 	</tr>
 <?php endforeach; ?>

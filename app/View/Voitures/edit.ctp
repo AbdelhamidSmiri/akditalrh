@@ -16,77 +16,77 @@
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('user_id', array('placeholder'=>''));
+		echo $this->Form->input('user_id', array('label' => 'Collaborateur', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('ste_location', array('placeholder'=>''));
+		echo $this->Form->input('ste_location', array('label' => 'Société de location', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('immatriculation', array('placeholder'=>''));
+		echo $this->Form->input('immatriculation', array('label' => 'Immatriculation', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('marque', array('placeholder'=>''));
+		echo $this->Form->input('marque', array('label' => 'Marque', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('modele', array('placeholder'=>''));
+		echo $this->Form->input('modele', array('label' => 'Modèle', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('valeur_locative_ht', array('placeholder'=>''));
+		echo $this->Form->input('valeur_locative_ht', array('label' => 'Valeur locative HT', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('duree_mois', array('placeholder'=>''));
+		echo $this->Form->input('duree_mois', array('label' => 'Durée (mois)', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('km', array('placeholder'=>''));
+		echo $this->Form->input('km', array('label' => 'Km inclus', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('cout_km_suplm_ttc', array('placeholder'=>''));
+		echo $this->Form->input('cout_km_suplm_ttc', array('label' => 'Coût km suppl. TTC', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('nbr_pneus', array('placeholder'=>''));
+		echo $this->Form->input('nbr_pneus', array('label' => 'Pneus', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('service_link', array('placeholder'=>''));
+		echo $this->Form->input('service_link', array('label' => 'Service Link', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('categorie_vr', array('placeholder'=>''));
+		echo $this->Form->input('categorie_vr', array('label' => 'Catégorie VR', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('livraison', array('placeholder'=>''));
+		echo $this->Form->input('livraison', array('label' => 'Livraison', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('fin_contrat', array('placeholder'=>''));
+		echo $this->Form->input('fin_contrat', array('label' => 'Fin de contrat', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('km_actuel', array('placeholder'=>''));
+		echo $this->Form->input('km_actuel', array('label' => 'Km actuel', 'placeholder'=>''));
 	?>
 	</div>
 					<div class='submit-section'>

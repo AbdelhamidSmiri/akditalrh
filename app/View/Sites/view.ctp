@@ -30,7 +30,7 @@
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Email'); ?></label>
+							<label><?php echo __('E-mail'); ?></label>
 							<span><?php echo h($site['Site']['mail']); ?></span>
 						</div>
 					</div>

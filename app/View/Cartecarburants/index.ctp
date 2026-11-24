@@ -17,16 +17,16 @@
 	<table class="table table-akdital">
 		<thead>
 			<tr>
-																								<th>user_id</th>
-																				<th>site_id</th>
-																				<th>prestataire</th>
-																				<th>identifiant</th>
-																				<th>carte_labelle</th>
-																				<th>utilisateur</th>
-																				<th>nv_plafond</th>
-																				<th>type_mt</th>
-																				<th>status</th>
-																				<th>created</th>
+																								<th>Collaborateur</th>
+																				<th>Site</th>
+																				<th>Prestataire</th>
+																				<th>Identifiant</th>
+																				<th>Libellé de la carte</th>
+																				<th>Utilisateur</th>
+																				<th>Nouveau plafond</th>
+																				<th>Type MT</th>
+																				<th>Statut</th>
+																				<th>Créé le</th>
 																						<th class="actions">Actions</th>
 			</tr>
 		</thead>
@@ -48,9 +48,9 @@
 		<td><?php echo $cartecarburant['Cartecarburant']['status']; ?></td>
 		<td><?php echo $cartecarburant['Cartecarburant']['created']; ?></td>
 		<td class="actions">
-			<?php echo $this->Html->link(__('View'), array('action' => 'view', $cartecarburant['Cartecarburant']['id'])); ?> / 
-			<?php echo $this->Html->link(__('Edit'), array('action' => 'edit', $cartecarburant['Cartecarburant']['id'])); ?> /
-			<?php echo $this->Form->postLink(__('Delete'), array('action' => 'delete', $cartecarburant['Cartecarburant']['id']), array('confirm' => __('Are you sure you want to delete # %s?', $cartecarburant['Cartecarburant']['id']))); ?>
+			<?php echo $this->Html->link(__('Voir'), array('action' => 'view', $cartecarburant['Cartecarburant']['id'])); ?> / 
+			<?php echo $this->Html->link(__('Modifier'), array('action' => 'edit', $cartecarburant['Cartecarburant']['id'])); ?> /
+			<?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $cartecarburant['Cartecarburant']['id']), array('confirm' => __('Supprimer cet élément (#%s) ? Cette action est définitive.', $cartecarburant['Cartecarburant']['id']))); ?>
 		</td>
 	</tr>
 <?php endforeach; ?>

@@ -17,23 +17,23 @@
 	<table class="table table-akdital">
 		<thead>
 			<tr>
-																								<th>modele</th>
-																				<th>duree</th>
-																				<th>kilometrage</th>
-																				<th>loyer_ht_ald</th>
-																				<th>loyer_ttc_ald</th>
-																				<th>km_supp_ht_ald</th>
-																				<th>nb_pneus_ald</th>
-																				<th>cat_remplacement_ald</th>
-																				<th>loyer_ht_arval</th>
-																				<th>loyer_ttc_arval</th>
-																				<th>km_supp_ht_arval</th>
-																				<th>nb_pneus_arval</th>
-																				<th>cat_remplacement_arval</th>
-																				<th>moyenne_offres_ttc</th>
-																				<th>valeur_actuelle_moy_ttc</th>
-																				<th>augmentation_pourcent</th>
-																				<th>categorie</th>
+																								<th>Modèle</th>
+																				<th>Durée</th>
+																				<th>Kilométrage</th>
+																				<th>Loyer HT ALD</th>
+																				<th>Loyer TTC ALD</th>
+																				<th>Km suppl. HT ALD</th>
+																				<th>Pneus ALD</th>
+																				<th>Catégorie remplacement ALD</th>
+																				<th>Loyer HT Arval</th>
+																				<th>Loyer TTC Arval</th>
+																				<th>Km suppl. HT Arval</th>
+																				<th>Pneus Arval</th>
+																				<th>Catégorie remplacement Arval</th>
+																				<th>Moyenne des offres TTC</th>
+																				<th>Valeur actuelle moy. TTC</th>
+																				<th>Augmentation (%)</th>
+																				<th>Catégorie</th>
 													<th class="actions">Actions</th>
 			</tr>
 		</thead>
@@ -58,9 +58,9 @@
 		<td><?php echo $referentiel['Referentiel']['augmentation_pourcent']; ?></td>
 		<td><?php echo $referentiel['Referentiel']['categorie']; ?></td>
 		<td class="actions">
-			<?php echo $this->Html->link(__('View'), array('action' => 'view', $referentiel['Referentiel']['id'])); ?> / 
-			<?php echo $this->Html->link(__('Edit'), array('action' => 'edit', $referentiel['Referentiel']['id'])); ?> /
-			<?php echo $this->Form->postLink(__('Delete'), array('action' => 'delete', $referentiel['Referentiel']['id']), array('confirm' => __('Are you sure you want to delete # %s?', $referentiel['Referentiel']['id']))); ?>
+			<?php echo $this->Html->link(__('Voir'), array('action' => 'view', $referentiel['Referentiel']['id'])); ?> / 
+			<?php echo $this->Html->link(__('Modifier'), array('action' => 'edit', $referentiel['Referentiel']['id'])); ?> /
+			<?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $referentiel['Referentiel']['id']), array('confirm' => __('Supprimer cet élément (#%s) ? Cette action est définitive.', $referentiel['Referentiel']['id']))); ?>
 		</td>
 	</tr>
 <?php endforeach; ?>

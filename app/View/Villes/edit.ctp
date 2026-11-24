@@ -13,7 +13,7 @@
 				</div>
 				<div class='col-12'>
 					<?php
-					echo $this->Form->input('ville', array('placeholder' => ''));
+					echo $this->Form->input('ville', array('label' => 'Ville', 'placeholder' => ''));
 					?>
 				</div>
 				<div class='submit-section'>

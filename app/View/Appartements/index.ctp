@@ -126,7 +126,7 @@
                     /
                     <?php echo $this->Html->link(__('Modifier'), array('action' => 'edit', $a['id'])); ?>
                     /
-                    <?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $a['id']), array('confirm' => __('Are you sure you want to delete # %s?', $a['id']))); ?>
+                    <?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $a['id']), array('confirm' => __('Supprimer cet élément (#%s) ? Cette action est définitive.', $a['id']))); ?>
                 </td>
             </tr>
         <?php endforeach; ?>

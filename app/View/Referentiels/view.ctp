@@ -16,103 +16,103 @@
 				<div class="row row-gap-3">
 					<div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Modele'); ?></label>
+		<label><?php echo __('Modèle'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['modele']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Duree'); ?></label>
+		<label><?php echo __('Durée'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['duree']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Kilometrage'); ?></label>
+		<label><?php echo __('Kilométrage'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['kilometrage']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Loyer Ht Ald'); ?></label>
+		<label><?php echo __('Loyer HT ALD'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['loyer_ht_ald']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Loyer Ttc Ald'); ?></label>
+		<label><?php echo __('Loyer TTC ALD'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['loyer_ttc_ald']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Km Supp Ht Ald'); ?></label>
+		<label><?php echo __('Km suppl. HT ALD'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['km_supp_ht_ald']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Nb Pneus Ald'); ?></label>
+		<label><?php echo __('Pneus ALD'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['nb_pneus_ald']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Cat Remplacement Ald'); ?></label>
+		<label><?php echo __('Catégorie remplacement ALD'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['cat_remplacement_ald']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Loyer Ht Arval'); ?></label>
+		<label><?php echo __('Loyer HT Arval'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['loyer_ht_arval']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Loyer Ttc Arval'); ?></label>
+		<label><?php echo __('Loyer TTC Arval'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['loyer_ttc_arval']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Km Supp Ht Arval'); ?></label>
+		<label><?php echo __('Km suppl. HT Arval'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['km_supp_ht_arval']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Nb Pneus Arval'); ?></label>
+		<label><?php echo __('Pneus Arval'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['nb_pneus_arval']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Cat Remplacement Arval'); ?></label>
+		<label><?php echo __('Catégorie remplacement Arval'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['cat_remplacement_arval']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Moyenne Offres Ttc'); ?></label>
+		<label><?php echo __('Moyenne des offres TTC'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['moyenne_offres_ttc']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Valeur Actuelle Moy Ttc'); ?></label>
+		<label><?php echo __('Valeur actuelle moy. TTC'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['valeur_actuelle_moy_ttc']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Augmentation Pourcent'); ?></label>
+		<label><?php echo __('Augmentation (%)'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['augmentation_pourcent']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Categorie'); ?></label>
+		<label><?php echo __('Catégorie'); ?></label>
 		<span><?php echo h($referentiel['Referentiel']['categorie']); ?></span>
 	</div>
 </div>

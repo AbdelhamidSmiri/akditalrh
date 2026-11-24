@@ -285,6 +285,27 @@ function wireFlows(root = document) {
   });
 }
 
+/* ---------- Image viewer: <a data-viewer href="img"> opens in-page; PDFs keep target=_blank ---------- */
+function openViewer(link) {
+  let d = document.getElementById('ui-viewer');
+  if (!d) {
+    d = document.createElement('dialog');
+    d.id = 'ui-viewer';
+    d.className = 'ui-viewer';
+    d.innerHTML = '<div class="ui-viewer__wrap"><div class="ui-viewer__bar"><span></span>'
+      + '<a target="_blank" rel="noopener">Ouvrir</a><button type="button" data-viewer-close aria-label="Fermer">Fermer</button></div>'
+      + '<div class="ui-viewer__img"><img alt=""></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-viewer-close]') || e.target.classList.contains('ui-viewer__img')) d.close(); });
+  }
+  d.querySelector('span').textContent = link.dataset.title || '';
+  d.querySelector('a').href = link.href;
+  const img = d.querySelector('img');
+  img.src = link.href;
+  img.alt = link.dataset.title || '';
+  d.showModal();
+}
+
 /* ---------- Boot ---------- */
 const isMobile = () => window.matchMedia('(max-width: 991.98px)').matches;
 
@@ -292,6 +313,8 @@ document.addEventListener('click', (e) => {
   // On phones the avatar opens the account sheet instead of the desktop dropdown
   const userSummary = e.target.closest('details.ui-user > summary');
   if (userSummary && isMobile()) { e.preventDefault(); openSheet('sheet-more'); return; }
+  const viewer = e.target.closest('a[data-viewer]');
+  if (viewer && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); openViewer(viewer); return; }
   const opener = e.target.closest('[data-sheet-open]');
   if (opener) { e.preventDefault(); openSheet(opener.dataset.sheetOpen); return; }
   const closer = e.target.closest('[data-sheet-close]');

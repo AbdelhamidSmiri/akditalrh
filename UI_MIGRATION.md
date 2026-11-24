@@ -24,9 +24,11 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 | 2 | Connexion + MFA | Users/login.ctp, mfa_verify.ctp, mfa_setup.ctp, mfa_disable.ctp, Layouts/login.ctp | tous | ✅ fait (QR MFA généré localement, plus de qrserver.com) |
 | 3 | Billets : listes | Volreservations/agent_index, index, agence_index, agence_valider, agence_annuler | Directeur, Admin, Agence | ✅ fait (Elements/ui/flight_list) |
 | 3 | Billets : création | Volreservations/add | Directeur, Admin | ✅ fait (sans CDN, dates natives) |
-| 3 | Billets : édition / détail / émission | Volreservations/edit, view, agence_valide | tous | ⏳ (CDN flatpickr, lightGallery) |
+| 3 | Billets : détail + émission | Volreservations/view, agence_valide | tous | ✅ fait (sans lightGallery ni flatpickr) |
+| 3 | Billets : édition | Volreservations/edit | Admin | ⏳ |
 | 4 | Hôtels : listes + création | Reservations/agent_index, index, add | Directeur, Admin | ✅ fait (Elements/ui/hotel_list, sans jQuery ni CDN) |
-| 4 | Hôtels : édition / détail | Reservations/edit, view | Directeur, Admin | ⏳ |
+| 4 | Hôtels : détail | Reservations/view | Directeur, Admin | ✅ fait |
+| 4 | Hôtels : édition | Reservations/edit | Directeur, Admin | ⏳ |
 | 5 | Parc automobile | Voitures/*, Parc/*, Cartecarburants/*, Tagjawazs/*, Referentiels/* | Admin | ⏳ (calendrier : FullCalendar 3 + jQuery + moment en CDN) |
 | 6 | Appartements | Appartements/*, Beneficiaires/*, Chambres/* | Admin | ⏳ |
 | 7 | Paramètres | Users/index, add, edit, view ; Roles/* ; Sites/* ; Villes/* ; Hotels/* ; Hotelprices/* | Admin | ⏳ |
@@ -36,7 +38,7 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 
 - [ ] **Font Awesome** : encore chargé en local (`css/fontawesome.css` + `webroot/webfonts`) pour les vues non migrées. Le supprimer quand plus aucune vue n'utilise `fa-`.
 - [ ] **lucide.min.js** (358 Ko) : chargé seulement dans `vide.ctp`. Le remplacer par le sprite, puis supprimer le fichier.
-- [ ] **CDN dans les vues** : Appartements/edit, Beneficiaires/add + recherche, Chambres/add + edit, Hotels/view, Reservations/view, Voitures/calendrier, Volreservations/agence_valide, view.
+- [ ] **CDN dans les vues** : Appartements/edit, Beneficiaires/add + recherche, Chambres/add + edit, Hotels/view, Voitures/calendrier.
 - [ ] Quand plus aucun CDN ne reste : resserrer la CSP dans `AppController::_sendSecurityHeaders()` (retirer cdn.jsdelivr.net, cdnjs, code.jquery.com, fonts.googleapis/gstatic, site-assets.fontawesome.com).
 - [ ] **PWA** : `manifest.webmanifest`, icônes PNG 192 et 512 (générées depuis le logo), service worker qui ne met en cache que `/dist/` et `/img/`, jamais les pages authentifiées. Ajouter le type MIME `.webmanifest` dans `.htaccess`.
 - [ ] `sidebar_styles.css` : n'est plus utilisé que par `vide.ctp` ; à supprimer après la migration des pages publiques.

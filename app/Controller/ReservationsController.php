@@ -86,7 +86,14 @@ class ReservationsController extends AppController
 			throw new NotFoundException(__('Invalid reservation'));
 		}
 		$this->_ensureReservationAccess($id);
-		$this->set('reservation', $this->Reservation->findById($id));
+		$reservation = $this->Reservation->findById($id);
+		// Presentation only: the hotel behind the room (name, photo, stars, address) for the detail header
+		$hotel = array();
+		if (!empty($reservation['Chambre']['hotel_id'])) {
+			$this->loadModel('Hotel');
+			$hotel = $this->Hotel->find('first', array('conditions' => array('Hotel.id' => $reservation['Chambre']['hotel_id']), 'recursive' => 0));
+		}
+		$this->set(compact('reservation', 'hotel'));
 		$this->set(compact("pageSubtitle", 'title_for_layout'));
 	}
 

@@ -38,6 +38,7 @@ class AppController extends Controller
 		'Form',
 		'File',
 		'SecureId',
+		'Status',
 	);
 
 	public function beforeFilter()
@@ -283,8 +284,8 @@ class AppController extends Controller
 			'Content-Security-Policy',
 			"default-src 'self'; " .
 			"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.jquery.com; " .
-			"style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; " .
-			"font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; " .
+			"style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://site-assets.fontawesome.com; " .
+			"font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com https://site-assets.fontawesome.com; " .
 			"img-src 'self' data: blob: https:; " .
 			"connect-src 'self'; " .
 			"frame-ancestors 'none'; " .

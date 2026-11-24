@@ -67,7 +67,7 @@ class RolesController extends AppController
 		if ($this->request->is('post')) {
 			$this->Role->create();
 			if ($this->Role->save($this->request->data)) {
-				$this->Flash->success(__('The role has been saved.'));
+				$this->Flash->success(__('Le rôle a été enregistré.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
 				$this->Flash->error(__('The role could not be saved. Please, try again.'));
@@ -92,7 +92,7 @@ class RolesController extends AppController
 		}
 		if ($this->request->is(array('post', 'put'))) {
 			if ($this->Role->save($this->request->data)) {
-				$this->Flash->success(__('The role has been saved.'));
+				$this->Flash->success(__('Le rôle a été enregistré.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
 				$this->Flash->error(__('The role could not be saved. Please, try again.'));

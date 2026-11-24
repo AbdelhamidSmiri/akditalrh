@@ -127,26 +127,7 @@
 						<td><?php echo h($item['type']); ?></td>
 						<td><?php echo h($item['detail']); ?></td>
 						<td><?php echo h($item['dates']); ?></td>
-						<td>
-							<?php
-							switch ($item['status']) {
-								case 'En cours':
-									echo '<span class="status-btn in-progress"><i class="fas fa-clock"></i> En cours</span>';
-									break;
-								case 'Validé':
-									echo '<span class="status-btn checked"><i class="fas fa-check-circle"></i> Validé</span>';
-									break;
-								case 'acceptée':
-									echo '<span class="status-btn confirmed"><i class="fas fa-check-circle"></i> Confirmé</span>';
-									break;
-								case 'refusée':
-									echo '<span class="status-btn refused"><i class="fas fa-times-circle"></i> Refusée</span>';
-									break;
-								default:
-									echo '<span class="status-btn passe"><i class="fas fa-question-circle"></i> ' . htmlspecialchars($item['status']) . '</span>';
-							}
-							?>
-						</td>
+						<td><?php echo $this->Status->badge($item['status']); ?></td>
 						<td class="actions">
 							<?php
 							$opaqueId = $item['id'];

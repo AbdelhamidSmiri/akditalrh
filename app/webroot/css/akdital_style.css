@@ -74,8 +74,17 @@
   width: fit-content;
 }
 
-.status-btn i {
+.status-btn i,
+.status-btn .status-icon {
   font-size: 11px;
+  line-height: 1;
+}
+
+.status-btn svg.status-icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.25;
+  flex-shrink: 0;
 }
 
 /* Each status must have its own class defined */

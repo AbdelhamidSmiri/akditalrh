@@ -107,8 +107,8 @@
 							<div class="info">
 								<label>Dates de voyage : </label>
 
-								<span><b>Départ : </b> <?php echo h($volreservation['Volreservation']['date_retour']); ?></span>
-								<span><b>Retour : </b><?php echo h($volreservation['Volreservation']['date_aller']); ?></span>
+								<span><b>Départ : </b> <?php echo h($volreservation['Volreservation']['date_aller']); ?></span>
+								<span><b>Retour : </b><?php echo h($volreservation['Volreservation']['date_retour']); ?></span>
 
 							</div>
 						</div>
@@ -148,26 +148,7 @@
 						<div class="col-md-3">
 							<div class="info">
 								<label>État</label>
-								<?php
-
-								switch ($volreservation['Volreservation']['etat']) {
-
-									case 'En cours':
-										echo '<span class="status-btn in-progress"><i class="fas fa-clock"></i> En cours</span>';
-										break;
-									case 'Validé':
-										echo '<span class="status-btn confirmed"><i class="fas fa-check-circle"></i> Validé</span>';
-										break;
-									case 'refusée':
-										echo '<span class="status-btn refused"><i class="fas fa-times-circle"></i> Refusée</span>';
-										break;
-									case 'passe':
-										echo '<span class="status-btn passe"><i class="fas fa-calendar-times"></i> Passé</span>';
-										break;
-									default:
-										echo '<span class="status-btn passe"><i class="fas fa-question-circle"></i> ' . htmlspecialchars($volreservation['Volreservation']['etat']) . '</span>';
-								}
-								?>
+								<?php echo $this->Status->badge($volreservation['Volreservation']['etat']); ?>
 							</div>
 						</div>
 					<?php endif; ?>

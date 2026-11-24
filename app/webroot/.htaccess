@@ -14,6 +14,13 @@
 ErrorDocument 404 "Page introuvable."
 ErrorDocument 403 "Forbidden"
 
+# Ensure icon fonts are served with the correct MIME type.
+<IfModule mod_mime.c>
+	AddType font/woff2 .woff2
+	AddType font/woff .woff
+	AddType font/ttf .ttf
+</IfModule>
+
 <IfModule mod_rewrite.c>
 	RewriteEngine On
 	RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

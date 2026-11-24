@@ -64,3 +64,10 @@ Thumbs.db
 ###############################################################
 /AKDITALRH-python/
 /*.sql
+
+# Local exports / dumps (never commit)
+/users_passwords.xlsx
+/admins_achats_passwords.xlsx
+/users_export.csv
+/akditalrh.sql
+/mgr.tar.gz

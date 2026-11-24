@@ -17,13 +17,13 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@100..900&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.7.2/css/all.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 	<?php
+	// Local Pro CSS keeps fa-light icons used in the sidebar when the free CDN lacks them.
 	echo $this->Html->css('fontawesome');
 	echo $this->Html->css('bootstrap');
 	echo $this->Html->css('akdital_style');
 	echo $this->Html->css('flash.min');
-	echo $this->Html->script('flash.min');
 	echo $this->Html->script('flash.min');
 	echo $this->Html->css('sidebar_styles');
 	?>
@@ -438,6 +438,7 @@
 	<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
 		integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p"
 		crossorigin="anonymous"></script>
+	<?php echo $this->Html->script('lucide.min'); ?>
 	<?php echo $this->Html->script('bootstrap.min'); ?>
 	<?php echo $this->Html->script('search_table'); ?>
 
@@ -504,6 +505,11 @@
 				});
 			}
 
+
+			// Lucide icons (status badges, etc.)
+			if (window.lucide && typeof window.lucide.createIcons === 'function') {
+				window.lucide.createIcons();
+			}
 
 			// for loading svg
 			const loader = document.getElementById('loadingOverlay');

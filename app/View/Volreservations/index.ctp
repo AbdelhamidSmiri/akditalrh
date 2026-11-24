@@ -58,25 +58,7 @@
 					</td>
 					<td><?php echo $volreservation['Volreservation']['num_odm']; ?></td>
 					<td><?php echo $volreservation['Volreservation']['message']; ?></td>
-					<td>
-                        <?php
-                        switch ($volreservation['Volreservation']['etat']) {
-
-                            case 'En cours':
-                                echo '<span class="status-btn in-progress"><i class="fas fa-clock"></i> En cours</span>';
-                                break;
-                            case 'Validé':
-                                echo '<span class="status-btn confirmed"><i class="fa-solid fa-circle-check"></i>Confirmée</span>';
-                                break;
-                            case 'Annulé':
-                                echo '<span class="status-btn refused"><i class="fa-solid fa-ban"></i>Annulé</span>';
-                                break;
-
-                            default:
-                                echo '<span class="status-btn passe"><i class="fas fa-question-circle"></i> ' . htmlspecialchars($volreservation['Volreservation']['etat']) . '</span>';
-                        }
-                        ?>
-                    </td>
+					<td><?php echo $this->Status->badge($volreservation['Volreservation']['etat']); ?></td>
 					<td><?php echo $volreservation['Volreservation']['reponse']; ?></td>
 					<td><?php echo $volreservation['Volreservation']['date_reponse']; ?></td>
 					<td><?php echo $volreservation['Volreservation']['num_vol']; ?></td>

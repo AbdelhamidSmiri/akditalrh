@@ -17,13 +17,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.7.2/css/all.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <?php
     echo $this->Html->css('fontawesome');
     echo $this->Html->css('bootstrap');
     echo $this->Html->css('akdital_style');
     echo $this->Html->css('flash.min');
-    echo $this->Html->script('flash.min');
     echo $this->Html->script('flash.min');
     echo $this->Html->css('sidebar_styles');
     ?>
@@ -31,6 +30,14 @@
 
 <body>
     <?php echo $this->fetch('content'); ?>
+    <?php echo $this->Html->script('lucide.min'); ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        });
+    </script>
 </body>
 
 </html>

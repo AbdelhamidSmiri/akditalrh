@@ -1,0 +1,96 @@
+/* Design tokens. Light is the default (offices and daylight on site);
+   dark follows the OS unless the user pinned a theme (data-theme on <html>). */
+:root {
+  /* Brand (Akdital logo) */
+  --brand-navy: #1E2C5A;
+  --brand-blue: #3780CB;
+  --brand-drop-1: #4FB5EA;
+  --brand-drop-2: #2056A8;
+
+  /* Surfaces */
+  --ground: #F1F2F5;        /* page behind modules */
+  --surface: #FFFFFF;       /* modules, bars, rail */
+  --surface-2: #F6F7F9;     /* module head, table head, hover */
+  --surface-3: #EBEDF1;     /* pressed, skeleton */
+  --line: #DFE2E8;          /* the one hairline */
+  --line-strong: #C5CAD4;
+
+  /* Ink */
+  --ink: #111A33;
+  --ink-2: #444C63;
+  --ink-3: #5F677C;         /* AA on white and on --surface-2 */
+  --ink-inverse: #FFFFFF;
+
+  /* Utility colour: the world's signal role, in Akdital blue */
+  --accent: #2056A8;
+  --accent-hover: #1A4890;
+  --accent-press: #153C79;
+  --accent-soft: #E7EEF8;
+  --accent-fill: #2056A8;      /* solid fills that carry white text */
+  --accent-fill-hover: #1A4890;
+  --accent-ink: #1A4890;
+  --focus: #3780CB;
+
+  /* Semantic */
+  --ok: #157F4F;        --ok-soft: #E3F3EA;
+  --warn: #8A5300;      --warn-soft: #FCF0D9;   --warn-dot: #D98E04;
+  --danger: #C42532;    --danger-soft: #FBE7E9;
+  --info: #1D5FA8;      --info-soft: #E5EFFA;
+  --muted-soft: #ECEEF2;
+
+  /* Type */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Barlow Semi Condensed", "Inter", system-ui, sans-serif;
+  --fs-11: .6875rem; --fs-12: .75rem; --fs-13: .8125rem; --fs-14: .875rem;
+  --fs-15: .9375rem; --fs-16: 1rem; --fs-18: 1.125rem; --fs-20: 1.25rem;
+  --fs-24: 1.5rem; --fs-30: 1.875rem;
+
+  /* Space (4px base) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
+
+  /* Shape */
+  --r-1: 4px;  /* tags, small controls */
+  --r-2: 6px;  /* buttons, inputs */
+  --r-3: 8px;  /* modules */
+  --r-full: 999px;
+
+  /* Depth: borders do structure; one shadow for floating layers only */
+  --shadow-float: 0 12px 32px -8px rgba(17, 26, 51, .28), 0 2px 6px rgba(17, 26, 51, .08);
+
+  /* Layout */
+  --rail-w: 264px;
+  --top-h: 60px;
+  --tab-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+
+  /* Motion */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.3, 1.12, .5, 1);
+  --t-fast: 140ms; --t-med: 220ms; --t-sheet: 320ms;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0D1222; --surface: #151B2E; --surface-2: #1B2238; --surface-3: #232B44;
+    --line: #2A3350; --line-strong: #3A4566;
+    --ink: #E8ECF5; --ink-2: #BDC4D6; --ink-3: #98A1B8;
+    --accent: #6FA6EA; --accent-hover: #8AB8F0; --accent-press: #5A93DB; --accent-soft: #1C2B4A; --accent-fill: #2B67B8; --accent-fill-hover: #3474C6; --accent-ink: #9CC2F3;
+    --ok: #4CC38A; --ok-soft: #12301F; --warn: #F0B54A; --warn-soft: #33270F; --warn-dot: #F0B54A;
+    --danger: #F07079; --danger-soft: #3A1519; --info: #7FB1EE; --info-soft: #14243D; --muted-soft: #1F2740;
+    --shadow-float: 0 16px 40px -8px rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0D1222; --surface: #151B2E; --surface-2: #1B2238; --surface-3: #232B44;
+  --line: #2A3350; --line-strong: #3A4566;
+  --ink: #E8ECF5; --ink-2: #BDC4D6; --ink-3: #98A1B8;
+  --accent: #6FA6EA; --accent-hover: #8AB8F0; --accent-press: #5A93DB; --accent-soft: #1C2B4A; --accent-fill: #2B67B8; --accent-fill-hover: #3474C6; --accent-ink: #9CC2F3;
+  --ok: #4CC38A; --ok-soft: #12301F; --warn: #F0B54A; --warn-soft: #33270F; --warn-dot: #F0B54A;
+  --danger: #F07079; --danger-soft: #3A1519; --info: #7FB1EE; --info-soft: #14243D; --muted-soft: #1F2740;
+  --shadow-float: 0 16px 40px -8px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}

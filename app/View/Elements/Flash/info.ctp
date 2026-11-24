@@ -1,11 +1,4 @@
 <?php
+/* Flash message rendered as a toast (styles: components.css .ui-toast, behaviour: mgr.js). */
 $message = isset($params['message']) ? $params['message'] : $message;
-?>
-
-<script>
-    window.FlashMessage.info(<?php echo json_encode($message); ?>, {
-                timeout: 5000,
-                progress: true
-            });
-</script>
-
+echo $this->element('shell/toast', array('kind' => 'info', 'icon' => 'info', 'message' => $message));

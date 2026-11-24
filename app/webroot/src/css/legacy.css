@@ -1,0 +1,40 @@
+/* Legacy bridge: makes not-yet-migrated Bootstrap views sit inside the new shell.
+   Delete each block once no view uses it (see UI_MIGRATION.md). */
+
+.app #content { font-family: var(--font-ui); color: var(--ink); }
+.app #content [class*="poppins-"] { font-family: var(--font-ui) !important; }
+.app #content .title-page, .app #content .little-title { font-family: var(--font-head); font-weight: 700; color: var(--ink); }
+.app #content .slogan { color: var(--ink-3); }
+
+/* Old page header inside views is replaced by .ui-pagehead in the layout */
+.app #content > .page-header { display: none; }
+
+/* Tables: hairline, dense rows, horizontal scroll contained */
+.app .content-table { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-3); overflow-x: auto; }
+.app .table-akdital { margin: 0; color: var(--ink); border-color: var(--line); font-size: var(--fs-13); }
+.app .table-akdital thead tr, .app .table-akdital thead th { background: var(--surface-2) !important; }
+.app .table-akdital thead th {
+  color: var(--ink-3) !important; font: 600 var(--fs-12)/1.2 var(--font-ui) !important; text-transform: none;
+  border-bottom: 1px solid var(--line) !important; padding: 10px 12px !important; white-space: nowrap;
+}
+.app .table-akdital tbody td { padding: 9px 12px !important; border-bottom: 1px solid var(--line) !important; vertical-align: middle; font-variant-numeric: tabular-nums; }
+.app .table-akdital tbody tr:hover td { background: var(--surface-2); }
+.app .table-akdital td.actions a { font-weight: 600; color: var(--accent-ink); text-decoration: none; }
+
+/* Status badges from StatusHelper now render .ui-tag; keep old .status-btn neutral if any view hardcodes it */
+.app .status-btn { color: inherit !important; }
+
+/* Cards and form controls borrow tokens */
+.app #content .card { background: var(--surface); border-color: var(--line); border-radius: var(--r-3); }
+.app #content .form-control, .app #content .form-select {
+  border-color: var(--line-strong); border-radius: var(--r-2); min-height: 40px; color: var(--ink); background-color: var(--surface);
+}
+.app #content .form-control:focus, .app #content .form-select:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.app #content label { color: var(--ink-2); font-weight: 500; }
+
+@media (max-width: 991.98px) {
+  .app #content > :not(.dash):not(.ui-module):not(.ui-pagehead) { margin-left: var(--s-4); margin-right: var(--s-4); }
+  .app #content .form-control, .app #content .form-select { min-height: 44px; font-size: 16px; }
+}

@@ -39,6 +39,9 @@ class AppController extends Controller
 		'File',
 		'SecureId',
 		'Status',
+		'Icon',
+		'Nav',
+		'Ui',
 	);
 
 	public function beforeFilter()

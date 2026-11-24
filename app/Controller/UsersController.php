@@ -420,7 +420,7 @@ class UsersController extends AppController
 				} elseif ($role == "Agence") {
 					$this->Auth->redirectUrl(array('controller' => 'volreservations', 'action' => 'agence_index'));
 				} elseif ($role !== ' Admin' && $role !== 'Agence') {
-					$this->Auth->redirectUrl(array('controller' => 'volreservations', 'action' => 'agent_index'));
+					$this->Auth->redirectUrl(array('controller' => 'users', 'action' => 'dashboard'));
 				}
 
 				return $this->redirect($this->Auth->redirect());
@@ -509,7 +509,7 @@ class UsersController extends AppController
 				if ($role === 'Agence') {
 					return $this->redirect(array('controller' => 'volreservations', 'action' => 'agence_index'));
 				}
-				return $this->redirect(array('controller' => 'volreservations', 'action' => 'agent_index'));
+				return $this->redirect(array('controller' => 'users', 'action' => 'dashboard'));
 			}
 			AuditLog::write('mfa_failed');
 			$this->Session->setFlash(

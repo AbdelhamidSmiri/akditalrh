@@ -1,0 +1,44 @@
+/* Dashboard mosaic.
+   Desktop: figures strip + type filter across; work column (À traiter, Prochains vols, Hébergements)
+   beside a narrow column (Raccourcis, Activité). Tight 12px seams keep it a mosaic, not a card grid.
+   Phone: one stack, edge-to-edge modules; the work lists come first, shortcuts last (the + button creates). */
+.dash { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: var(--s-3); align-items: start; }
+.dash__figs { grid-column: 1 / -1; }
+.dash__col { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; }
+.dash__toolbar { display: flex; align-items: center; gap: var(--s-3); padding: 8px var(--s-4); border-top: 1px solid var(--line); background: var(--surface-2); }
+.dash__toolbar .ui-chips { flex: 1; }
+.dash [hidden] { display: none !important; }
+
+.ui-fig__label .dot--warn { background: var(--warn-dot); }
+.ui-fig__label .dot--ok { background: var(--ok); }
+.ui-fig__label .dot--muted { background: var(--ink-3); }
+
+@media (max-width: 1199.98px) and (min-width: 992px) {
+  .dash { grid-template-columns: minmax(0, 1fr); }
+  .dash__col--side { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); align-items: start; }
+}
+
+@media (max-width: 991.98px) {
+  .page-dash .ui-pagehead { display: none; } /* the app bar names the page; the subtitle costs a band */
+  .dash { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-2); }
+  .dash__col { display: contents; }
+  .dash__figs { order: 0; }
+  .dash__pending { order: 1; }
+  .dash__upcoming { order: 2; }
+  .dash__stays { order: 3; }
+  .dash__activity { order: 4; }
+  .dash__quick { order: 5; }
+  .dash .ui-module { border-radius: 0; border-left: 0; border-right: 0; }
+  .dash__figs { border-top: 0; }
+  .dash__figs .ui-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dash__figs .ui-fig--total { display: none; }
+  .ui-fig { padding: var(--s-3) var(--s-4); }
+  .ui-fig__num { font-size: 1.875rem; }
+  .ui-fig__note { display: none; }
+}
+
+/* Wide desktop: both columns end on the same line, so the mosaic has no hole whatever the data volume */
+@media (min-width: 1200px) {
+  .dash { align-items: stretch; }
+  .dash__col > .ui-module:last-child:has(.ui-rows, .ui-timeline) { flex: 1 1 auto; } /* never inflate an empty module */
+}

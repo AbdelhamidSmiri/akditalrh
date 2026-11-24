@@ -71,3 +71,6 @@ Thumbs.db
 /users_export.csv
 /akditalrh.sql
 /mgr.tar.gz
+
+# Front-end build deps
+/node_modules/

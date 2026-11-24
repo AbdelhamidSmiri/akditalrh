@@ -3,53 +3,81 @@
 App::uses('AppHelper', 'View/Helper');
 
 /**
- * Status badges using Lucide icons (loaded in the layout via lucide.createIcons()).
- * Tolerates corrupted DB values such as "Valid??".
+ * Request status chips. One vocabulary for every screen:
+ *   progress (amber)  En cours / En attente
+ *   ok       (green)  Validé / Émis / Confirmé / Acceptée
+ *   danger   (red)    Refusée / Annulé
+ *   muted    (grey)   Passé / unknown
+ * Tolerates damaged DB values such as "Valid??".
  */
 class StatusHelper extends AppHelper
 {
+	public $helpers = array('Icon');
+
 	/**
 	 * @param string $etat Raw status from DB
-	 * @return string HTML badge
+	 * @return string HTML chip
 	 */
 	public function badge($etat)
 	{
-		$key = $this->normalize($etat);
-
-		if ($key === 'encours' || strpos($key, 'cours') !== false) {
-			return $this->render('in-progress', 'clock', 'En cours');
-		}
-		if (strpos($key, 'valid') === 0 || $key === 'valider') {
-			return $this->render('confirmed', 'circle-check', 'Valid&eacute;');
-		}
-		if (strpos($key, 'accept') === 0 || strpos($key, 'confirm') === 0) {
-			return $this->render('confirmed', 'circle-check', 'Confirm&eacute;');
-		}
-		if (strpos($key, 'refus') === 0) {
-			return $this->render('refused', 'circle-x', 'Refus&eacute;e');
-		}
-		if (strpos($key, 'annul') === 0) {
-			return $this->render('refused', 'ban', 'Annul&eacute;');
-		}
-		if (strpos($key, 'pass') === 0) {
-			return $this->render('passe', 'calendar-x', 'Pass&eacute;');
-		}
-
-		return $this->render('passe', 'circle-help', h((string)$etat));
+		list($kind, $icon, $label) = $this->resolve($etat);
+		return '<span class="ui-tag ui-tag--' . $kind . '">'
+			. $this->Icon->svg($icon)
+			. $label
+			. '</span>';
 	}
 
 	/**
-	 * @param string $class status-btn modifier
-	 * @param string $lucideIcon Lucide icon name
-	 * @param string $labelHtml Already-safe label (entities or h())
+	 * Semantic kind: progress | ok | danger | muted
+	 * @param string $etat
 	 * @return string
 	 */
-	protected function render($class, $lucideIcon, $labelHtml)
+	public function kind($etat)
 	{
-		return '<span class="status-btn ' . h($class) . '">'
-			. '<i data-lucide="' . h($lucideIcon) . '" class="status-icon" aria-hidden="true"></i> '
-			. $labelHtml
-			. '</span>';
+		$r = $this->resolve($etat);
+		return $r[0];
+	}
+
+	/**
+	 * Plain French label (escaped).
+	 */
+	public function label($etat)
+	{
+		$r = $this->resolve($etat);
+		return $r[2];
+	}
+
+	/**
+	 * @return array(kind, lucide icon, label html)
+	 */
+	protected function resolve($etat)
+	{
+		$key = $this->normalize($etat);
+
+		if ($key === 'encours' || strpos($key, 'cours') !== false || strpos($key, 'attente') !== false) {
+			return array('progress', 'clock', 'En cours');
+		}
+		if (strpos($key, 'valid') === 0 || $key === 'valider') {
+			return array('ok', 'circle-check', 'Valid&eacute;');
+		}
+		if (strpos($key, 'emis') === 0) {
+			return array('ok', 'circle-check', '&Eacute;mis');
+		}
+		if (strpos($key, 'accept') === 0 || strpos($key, 'confirm') === 0) {
+			return array('ok', 'circle-check', 'Confirm&eacute;');
+		}
+		if (strpos($key, 'refus') === 0) {
+			return array('danger', 'circle-x', 'Refus&eacute;');
+		}
+		if (strpos($key, 'annul') === 0) {
+			return array('danger', 'ban', 'Annul&eacute;');
+		}
+		if (strpos($key, 'pass') === 0) {
+			return array('muted', 'calendar-x', 'Pass&eacute;');
+		}
+
+		$raw = trim((string)$etat);
+		return array('muted', 'circle-help', $raw === '' ? 'Inconnu' : h($raw));
 	}
 
 	/**

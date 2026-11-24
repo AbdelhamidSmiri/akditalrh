@@ -1,0 +1,50 @@
+# Refonte UI : checklist de migration
+
+Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
+Écran de référence : **Tableau de bord** (`app/View/Users/dashboard.ctp`).
+
+## Comment migrer un écran
+
+1. Le layout `default.ctp` fournit déjà le shell (rail desktop, barre d'onglets mobile, feuilles, toasts). La vue ne rend que son contenu.
+2. Titre : `$title_for_layout` dans le contrôleur, ou `$this->assign('title', '…')` dans la vue. Sous-titre : `$pageSubtitle`. Boutons d'en-tête (desktop) : `$this->assign('pageActions', …)`.
+3. Listes : une seule source de données, rendue en lignes `ui/request_row` (mêmes balises desktop et mobile). Si un vrai tableau est utile sur desktop, rendre le tableau **et** les lignes, puis masquer l'un selon le breakpoint.
+4. Statuts : toujours `$this->Status->badge($etat)` ; jamais de badge codé en dur.
+5. Icônes : `$this->Icon->svg('nom')` (Lucide, sprite local). Ajouter un nom dans `tools/build-icons.mjs`, puis lancer `npm run build`.
+6. Formulaires : garder `$this->Form->create()` / `end()` à l'identique (jetons CSRF du composant Security). Ne changer que le balisage autour des champs.
+7. Retirer les CDN de la vue (flatpickr, lightGallery, FullCalendar, jQuery) : copier la version figée dans `app/webroot/dist/vendor/`.
+8. Une fois l'écran migré, supprimer les règles de `src/css/legacy.css` qu'il était le seul à utiliser.
+9. Vérifier à 360, 390, 768, 1024 et 1440 px, en clair et en sombre. Tester l'envoi du formulaire, la validation et la redirection avec les 3 comptes de test.
+
+## Écrans
+
+| # | Écran | Fichiers | Rôles | État |
+|---|---|---|---|---|
+| 0 | Shell + système de design | Layouts/default.ctp, Elements/shell/*, src/css, src/js | tous | ✅ fait |
+| 1 | Tableau de bord | Users/dashboard.ctp | Directeur, Agent, Admin | ✅ fait |
+| 2 | Connexion + MFA | Users/login.ctp, mfa_verify.ctp, mfa_setup.ctp, Layouts/login.ctp | tous | ⏳ à faire (layout passé sur les assets locaux, vues pas encore refaites) |
+| 3 | Billets : listes | Volreservations/agent_index, index, agence_index, agence_valider, agence_annuler | Directeur, Admin, Agence | ⏳ |
+| 3 | Billets : création / détail / émission | Volreservations/add, edit, view, agence_valide | tous | ⏳ (CDN flatpickr, lightGallery) |
+| 4 | Hôtels | Reservations/agent_index, index, add, edit, view | Directeur, Admin | ⏳ (Reservations/add : 957 lignes, CDN) |
+| 5 | Parc automobile | Voitures/*, Parc/*, Cartecarburants/*, Tagjawazs/*, Referentiels/* | Admin | ⏳ (calendrier : FullCalendar 3 + jQuery + moment en CDN) |
+| 6 | Appartements | Appartements/*, Beneficiaires/*, Chambres/* | Admin | ⏳ |
+| 7 | Paramètres | Users/index, add, edit, view ; Roles/* ; Sites/* ; Villes/* ; Hotels/* ; Hotelprices/* | Admin | ⏳ |
+| – | Pages publiques hôtels (accepter / refuser) | Layouts/vide.ctp + vues Reservations | hôtels (lien e-mail) | ⏳ |
+
+## Dette restante (globale)
+
+- [ ] **Font Awesome** : encore chargé en local (`css/fontawesome.css` + `webroot/webfonts`) pour les vues non migrées. Le supprimer quand plus aucune vue n'utilise `fa-`.
+- [ ] **lucide.min.js** (358 Ko) : chargé seulement dans `vide.ctp`. Le remplacer par le sprite, puis supprimer le fichier.
+- [ ] **CDN dans les vues** : Appartements/edit, Beneficiaires/add + recherche, Chambres/add + edit, Hotels/view, Reservations/add + view, Voitures/calendrier, Volreservations/add, agence_valide, view.
+- [ ] Quand plus aucun CDN ne reste : resserrer la CSP dans `AppController::_sendSecurityHeaders()` (retirer cdn.jsdelivr.net, cdnjs, code.jquery.com, fonts.googleapis/gstatic, site-assets.fontawesome.com).
+- [ ] **PWA** : `manifest.webmanifest`, icônes PNG 192 et 512 (générées depuis le logo), service worker qui ne met en cache que `/dist/` et `/img/`, jamais les pages authentifiées. Ajouter le type MIME `.webmanifest` dans `.htaccess`.
+- [ ] `sidebar_styles.css` : n'est plus utilisé que par `vide.ctp` ; à supprimer après la migration des pages publiques.
+- [ ] **Mode sombre** sur les vues non migrées : le pont `legacy.css` couvre les tableaux, cartes et champs ; les styles en ligne restants des anciennes vues restent clairs.
+
+## Build
+
+```
+npm install          # une fois, en local
+npm run build        # icônes + CSS + JS → app/webroot/dist (à committer)
+```
+
+Rien ne tourne côté serveur : `node_modules/` est ignoré, `app/webroot/dist/` est versionné.

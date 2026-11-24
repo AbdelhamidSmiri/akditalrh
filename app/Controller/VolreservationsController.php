@@ -240,10 +240,10 @@ de la demande";
 		$this->_ensureVolAccess($id, true);
 		if ($this->request->is(array('post', 'put'))) {
 			if ($this->Volreservation->save($this->request->data)) {
-				$this->Session->setFlash(__('The volreservation has been saved.'));
+				$this->Session->setFlash(__('La demande de billet a été enregistrée.'));
 				return $this->redirect(array('action' => 'agent_index'));
 			} else {
-				$this->Session->setFlash(__('The volreservation could not be saved. Please, try again.'));
+				$this->Session->setFlash(__('La demande de billet n’a pas pu être enregistrée. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$options = array('conditions' => array('Volreservation.' . $this->Volreservation->primaryKey => $id));
@@ -271,9 +271,9 @@ de la demande";
 		$this->_ensureVolAccess($id, true);
 		$this->request->allowMethod('post', 'delete');
 		if ($this->Volreservation->delete($id)) {
-			$this->Session->setFlash(__('The volreservation has been deleted.'));
+			$this->Session->setFlash(__('La demande de billet a été supprimée.'));
 		} else {
-			$this->Session->setFlash(__('The volreservation could not be deleted. Please, try again.'));
+			$this->Session->setFlash(__('La demande de billet n’a pas pu être supprimée. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}

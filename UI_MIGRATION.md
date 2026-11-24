@@ -25,16 +25,18 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 | 3 | Billets : listes | Volreservations/agent_index, index, agence_index, agence_valider, agence_annuler | Directeur, Admin, Agence | ✅ fait (Elements/ui/flight_list) |
 | 3 | Billets : création | Volreservations/add | Directeur, Admin | ✅ fait (sans CDN, dates natives) |
 | 3 | Billets : détail + émission | Volreservations/view, agence_valide | tous | ✅ fait (sans lightGallery ni flatpickr) |
-| 3 | Billets : édition | Volreservations/edit | Admin | ⏳ |
+| 3 | Billets : édition | Volreservations/edit | Demandeur, Admin | ✅ fait |
 | 4 | Hôtels : listes + création | Reservations/agent_index, index, add | Directeur, Admin | ✅ fait (Elements/ui/hotel_list, sans jQuery ni CDN) |
 | 4 | Hôtels : détail | Reservations/view | Directeur, Admin | ✅ fait |
-| 4 | Hôtels : édition | Reservations/edit | Directeur, Admin | ⏳ |
+| 4 | Hôtels : édition | Reservations/edit | Demandeur, Admin | ✅ fait |
 | 5 | Parc automobile | Voitures/*, Parc/*, Cartecarburants/*, Tagjawazs/*, Referentiels/* | Admin | ⏳ (calendrier : FullCalendar 3 + jQuery + moment en CDN) |
 | 6 | Appartements | Appartements/*, Beneficiaires/*, Chambres/* | Admin | ⏳ |
 | 7 | Paramètres | Users/index, add, edit, view ; Roles/* ; Sites/* ; Villes/* ; Hotels/* ; Hotelprices/* | Admin | ⏳ |
 | – | Pages publiques hôtels (accepter / refuser) | Layouts/vide.ctp + vues Reservations | hôtels (lien e-mail) | ⏳ |
 
 ## Dette restante (globale)
+
+- [ ] **Assignation de masse sur edit** : `VolreservationsController::edit()` et `ReservationsController::edit()` enregistrent tous les champs postés (statut, user_id, fichiers…). Les nouveaux formulaires n’envoient que les champs prévus, mais le serveur devrait limiter les champs par rôle (`fieldList`).
 
 - [ ] **Font Awesome** : encore chargé en local (`css/fontawesome.css` + `webroot/webfonts`) pour les vues non migrées. Le supprimer quand plus aucune vue n'utilise `fa-`.
 - [ ] **lucide.min.js** (358 Ko) : chargé seulement dans `vide.ctp`. Le remplacer par le sprite, puis supprimer le fichier.

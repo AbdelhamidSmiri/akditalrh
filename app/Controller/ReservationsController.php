@@ -347,10 +347,10 @@ class ReservationsController extends AppController
 		$this->_ensureReservationAccess($id);
 		if ($this->request->is(array('post', 'put'))) {
 			if ($this->Reservation->save($this->request->data)) {
-				$this->Flash->success(__('The reservation has been saved.'));
+				$this->Flash->success(__('La réservation a été enregistrée.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Flash->error(__('The reservation could not be saved. Please, try again.'));
+				$this->Flash->error(__('La réservation n’a pas pu être enregistrée. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$options = array('conditions' => array('Reservation.' . $this->Reservation->primaryKey => $id));
@@ -378,9 +378,9 @@ class ReservationsController extends AppController
 		$this->_ensureReservationAccess($id);
 		$this->request->allowMethod('post', 'delete');
 		if ($this->Reservation->delete($id)) {
-			$this->Flash->success(__('The reservation has been deleted.'));
+			$this->Flash->success(__('La réservation a été supprimée.'));
 		} else {
-			$this->Flash->error(__('The reservation could not be deleted. Please, try again.'));
+			$this->Flash->error(__('La réservation n’a pas pu être supprimée. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}

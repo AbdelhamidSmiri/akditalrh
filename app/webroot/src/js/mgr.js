@@ -135,9 +135,12 @@ function wireLists(root = document) {
         el.hidden = !ok;
         if (ok) seen.add(hay + '|' + el.dataset.status);
       });
-      // table and cards hold the same records: count visible cards only
-      const shown = list.querySelectorAll('.ui-cards [data-item]:not([hidden])').length;
-      if (count) count.textContent = `${shown} demande${shown > 1 ? 's' : ''}`;
+      // table and cards can hold the same records: count the non-table copy when there is one
+      const outside = Array.from(list.querySelectorAll('[data-item]')).filter((el) => !el.closest('table'));
+      const pool = outside.length ? outside : Array.from(list.querySelectorAll('[data-item]'));
+      const shown = pool.filter((el) => !el.hidden).length;
+      const noun = list.dataset.noun || 'demande';
+      if (count) count.textContent = `${shown} ${noun}${shown > 1 ? 's' : ''}`;
       if (none) none.hidden = shown !== 0;
     };
     if (input) {

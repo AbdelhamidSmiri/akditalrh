@@ -214,7 +214,7 @@ class AppartementsController extends AppController
 					array(),
 					'success'
 				);
-				$this->Flash->error(__('The appartement could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$this->request->data = $this->Appartement->findById($id);

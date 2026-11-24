@@ -178,7 +178,7 @@ class NavHelper extends AppHelper
 		}
 		$add = array(
 			'roles' => 'Nouveau rôle', 'sites' => 'Nouveau site', 'villes' => 'Nouvelle ville',
-			'hotelprices' => 'Nouveau tarif', 'chambres' => 'Nouvelle chambre', 'voitures' => 'Nouveau véhicule',
+			'chambres' => 'Nouvelle chambre', 'voitures' => 'Nouveau véhicule', // hotelprices/add needs a hotel id: added from the hotel page
 			'cartecarburants' => 'Nouvelle carte carburant', 'tagjawazs' => 'Nouveau badge Jawaz',
 			'referentiels' => 'Nouveau prix de référence', 'appartements' => 'Nouvel appartement',
 		);

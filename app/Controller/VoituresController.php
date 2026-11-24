@@ -53,10 +53,10 @@ class VoituresController extends AppController {
 		if ($this->request->is('post')) {
 			$this->Voiture->create();
 			if ($this->Voiture->save($this->request->data)) {
-				$this->Flash->success(__('The voiture has been saved.'));
+				$this->Flash->success(__('Les modifications ont été enregistrées.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Flash->error(__('The voiture could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		}
 		$users = $this->Voiture->User->find('list');
@@ -76,10 +76,10 @@ class VoituresController extends AppController {
 		}
 		if ($this->request->is(array('post', 'put'))) {
 			if ($this->Voiture->save($this->request->data)) {
-				$this->Flash->success(__('The voiture has been saved.'));
+				$this->Flash->success(__('Les modifications ont été enregistrées.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Flash->error(__('The voiture could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$options = array('conditions' => array('Voiture.' . $this->Voiture->primaryKey => $id));
@@ -102,9 +102,9 @@ class VoituresController extends AppController {
 		}
 		$this->request->allowMethod('post', 'delete');
 		if ($this->Voiture->delete($id)) {
-			$this->Flash->success(__('The voiture has been deleted.'));
+			$this->Flash->success(__('L’élément a été supprimé.'));
 		} else {
-			$this->Flash->error(__('The voiture could not be deleted. Please, try again.'));
+			$this->Flash->error(__('La suppression a échoué. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}

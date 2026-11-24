@@ -70,7 +70,7 @@ class RolesController extends AppController
 				$this->Flash->success(__('Le rôle a été enregistré.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Flash->error(__('The role could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		}
 		$this->set(compact("pageSubtitle", 'title_for_layout'));
@@ -95,7 +95,7 @@ class RolesController extends AppController
 				$this->Flash->success(__('Le rôle a été enregistré.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Flash->error(__('The role could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$options = array('conditions' => array('Role.' . $this->Role->primaryKey => $id));
@@ -118,9 +118,9 @@ class RolesController extends AppController
 		}
 		$this->request->allowMethod('post', 'delete');
 		if ($this->Role->delete($id)) {
-			$this->Flash->success(__('The role has been deleted.'));
+			$this->Flash->success(__('L’élément a été supprimé.'));
 		} else {
-			$this->Flash->error(__('The role could not be deleted. Please, try again.'));
+			$this->Flash->error(__('La suppression a échoué. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}

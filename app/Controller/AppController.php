@@ -35,7 +35,7 @@ class AppController extends Controller
 		'Session',
 		'Flash',
 		'Html',
-		'Form',
+		'Form' => array('className' => 'AppForm'), // native date pickers (View/Helper/AppFormHelper.php)
 		'File',
 		'SecureId',
 		'Status',

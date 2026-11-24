@@ -252,10 +252,10 @@ class HotelsController extends AppController
 			unset($this->request->data['Hotel']['ville_autre']);
 
 			if ($this->Hotel->save($this->request->data)) {
-				$this->Session->setFlash(__('The hotel has been saved.'));
+				$this->Session->setFlash(__('Les modifications ont été enregistrées.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Session->setFlash(__('The hotel could not be saved. Please, try again.'));
+				$this->Session->setFlash(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$options = array('conditions' => array('Hotel.' . $this->Hotel->primaryKey => $id));
@@ -287,9 +287,9 @@ class HotelsController extends AppController
 		}
 		$this->request->allowMethod('post', 'delete');
 		if ($this->Hotel->delete($id)) {
-			$this->Session->setFlash(__('The hotel has been deleted.'));
+			$this->Session->setFlash(__('L’élément a été supprimé.'));
 		} else {
-			$this->Session->setFlash(__('The hotel could not be deleted. Please, try again.'));
+			$this->Session->setFlash(__('La suppression a échoué. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}

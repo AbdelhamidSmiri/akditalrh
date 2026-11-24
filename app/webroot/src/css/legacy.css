@@ -203,3 +203,55 @@
   .app .table-akdital.is-cards tbody td:nth-child(n+8):not(.actions) { display: none; }
   .app .table-akdital.is-cards tbody td { word-break: break-word; }
 }
+
+/* ---------- Legacy forms v2: a real form card, two columns on desktop ---------- */
+.app #content .form > form > .row, .app #content .form > .row {
+  max-width: 1000px; padding: 0; overflow: hidden; box-shadow: 0 1px 2px rgba(17, 26, 51, .04);
+}
+.app #content .form .col-8, .app #content .form .col-md-8, .app #content .form .col-md-10 { max-width: none; padding: 0; }
+.app #content .form .col-8 > .row, .app #content .form .col-md-8 > .row, .app #content .form .col-md-10 > .row {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 4px; margin: 0; padding: 24px 24px 8px;
+}
+.app #content .form .col-8 > .row > *, .app #content .form .col-md-8 > .row > *, .app #content .form .col-md-10 > .row > * {
+  width: auto; max-width: none; padding: 0; margin: 0; min-width: 0;
+}
+/* long fields take the whole row */
+.app #content .form .row > :has(textarea), .app #content .form .row > :has(.file-upload-wrapper), .app #content .form .row > :has(select[multiple]),
+.app #content .form .row > :has(.input.checkbox), .app #content .form .row > .submit-section, .app #content .form .row > :has(.submit-section),
+.app #content .form .row > .row, .app #content .form .row > :has(fieldset), .app #content .form .row > :has(table) { grid-column: 1 / -1; }
+.app #content .form :is(.col-8, .col-md-8, .col-md-10) > .row > :has(input[type="hidden"]):not(:has(input:not([type="hidden"]), select, textarea, button, a, img, .file-upload-wrapper)) { display: none; }
+.app #content .form .page-header { display: none; }
+.app #content .form .row > .submit-section, .app #content .form .row > :has(.submit-section) { margin: 12px -24px 0; }
+.app #content .form .submit-section { margin: 0; padding: 14px 24px; border-radius: 0; justify-content: flex-end; }
+.app #content .form .submit-section .btn-link { margin-right: auto; }
+
+/* required marker (Cake adds .required from the model's validation) */
+.app #content div.input.required > label::after { content: " *"; color: var(--danger); font-weight: 600; }
+
+/* checkboxes as tappable cards */
+.app #content div.input.checkbox {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
+}
+.app #content div.input.checkbox input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent-fill); flex: none; }
+.app #content div.input.checkbox > label { margin: 0 !important; font-weight: 500 !important; color: var(--ink) !important; }
+
+/* native date pickers */
+.app #content input[type="date"], .app #content input[type="datetime-local"], .app #content input[type="time"] { cursor: pointer; }
+.app #content input[type="date"]::-webkit-calendar-picker-indicator,
+.app #content input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.app #content input[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; padding: 4px; border-radius: 6px; }
+.app #content input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background: var(--accent-soft); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .app #content input::-webkit-calendar-picker-indicator { filter: invert(.85); } }
+:root[data-theme="dark"] .app #content input::-webkit-calendar-picker-indicator { filter: invert(.85); }
+
+/* views that are a single centred column (row > col + col-8 + col) align left like the rest */
+.app #content .row > .col-8:only-of-type { margin: 0; }
+
+@media (max-width: 991.98px) {
+  .app #content .form .col-8 > .row, .app #content .form .col-md-8 > .row, .app #content .form .col-md-10 > .row { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 4px; }
+  .app #content .form .row > .submit-section, .app #content .form .row > :has(.submit-section) { margin: 12px -16px 0; }
+  .app #content .form .submit-section { padding: 12px 16px calc(12px + var(--safe-b)); }
+}
+.app #content .form :is(.col-8, .col-md-8, .col-md-10) { margin: 0 !important; width: 100% !important; flex: 1 1 100% !important; max-width: 100% !important; }
+.app #content .form :is(.col-8, .col-md-8, .col-md-10) > .row > .submit-section { padding: 14px 24px !important; }
+@media (max-width: 991.98px) { .app #content .form :is(.col-8, .col-md-8, .col-md-10) > .row > .submit-section { padding: 12px 16px calc(12px + var(--safe-b)) !important; } }

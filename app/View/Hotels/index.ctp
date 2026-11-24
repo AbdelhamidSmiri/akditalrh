@@ -1,230 +1,98 @@
-<style>
-	.content-table {
-		padding: 20px;
+<?php
+/**
+ * Hôtels conventionnés (Admin): photo-first directory with search and city filter.
+ * Data: HotelsController::index() (unchanged). Same view / edit / delete actions as before.
+ */
+$this->assign('title', 'Hôtels conventionnés');
+$this->assign('pageActions', $this->Html->link($this->Icon->svg('plus') . ' Nouvel hôtel', array('action' => 'add'), array('class' => 'ui-btn ui-btn--primary', 'escape' => false)));
+$slug = function ($s) {
+	return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(strtr((string)$s, array('é' => 'e', 'è' => 'e', 'ê' => 'e', 'ô' => 'o', 'â' => 'a')))), '-');
+};
+$cities = array();
+foreach ($hotels as $h) {
+	$c = trim((string)($h['Ville']['ville'] ?? ''));
+	if ($c !== '') {
+		$cities[$c] = isset($cities[$c]) ? $cities[$c] + 1 : 1;
 	}
-
-	.image {
-		height: 181px;
-		width: 42%;
-		background-size: cover;
-		background-position: center;
-		border-top-left-radius: 16px;
-		border-bottom-left-radius: 16px;
-	}
-
-	.content-card {
-		padding: 12px 27px;
-		width: 58%;
-		height: fit-content;
-		padding-bottom: 32px;
-	}
-
-	.title-card {
-		font-size: 22px;
-	}
-
-	.sub-content {
-		font-size: 14px;
-		height: 65%;
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-end;
-		row-gap: 3px;
-	}
-
-	.topcart {
-		justify-content: space-between;
-	}
-
-	.respo {
-		background-color: #eaf1fe;
-		padding: 7px 16px;
-		border-radius: 20px;
-		font-weight: 600;
-		font-size: 12px;
-		width: max-content;
-		display: inline-block;
-	}
-
-	.reglement {
-		color: #7C7C7C;
-		font-size: 14px;
-	}
-
-	.hotel-card {
-		border: 1px solid #D9D9D9;
-		box-shadow: 0px 0px 9px 0px #d9d9d9b0;
-		border-radius: 16px;
-		transition: 0.2s;
-		position: relative;
-	}
-
-	.profil-info {
-		width: fit-content;
-	}
-
-	.hotel-card .actions {
-		position: absolute;
-		bottom: 14px;
-		right: 6px;
-	}
-
-	.emails {
-		display: flex;
-		flex-wrap: wrap;
-		flex-direction: row;
-	}
-
-	.info .email,
-	.info .tel {
-		font-size: 14px;
-		font-weight: 400;
-
-	}
-
-	.starts {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		justify-content: flex-start;
-		column-gap: 7px;
-		max-width: 20%;
-	}
-
-	.starts i {
-		font-size: 14px;
-	}
-
-	.ville {
-		display: flex;
-		column-gap: 12px;
-		padding: 6px 0 16px;
-	}
-
-	.ville span {
-		font-size: 16px;
-		font-weight: 400;
-		color: #5d5d5d;
-
-	}
-</style>
-
-<div class="hotels index"></div>
-<div class="row">
-	<div class="col-md-5">
-		<div class="search-section">
-			<div class="input-group mb-3">
-				<span class="input-group-text" id="basic-addon1"><i class="fa-solid fa-magnifying-glass"></i></span>
-				<input type="text" class="form-control" id="search_input" placeholder="Rechercher" aria-label="Search">
-				<button class="btn btn-primary-rounded search-btn" type="button"><i class="fa-solid fa-magnifying-glass"></i> Rechercher</button>
+}
+arsort($cities);
+$n = count($hotels);
+$this->set('pageSubtitle', $n . ' hôtel' . ($n > 1 ? 's' : '') . ' partenaire' . ($n > 1 ? 's' : '') . ' dans ' . count($cities) . ' ville' . (count($cities) > 1 ? 's' : '') . '.');
+?>
+<div class="ui-list" data-list data-noun="hôtel">
+	<div class="ui-listbar">
+		<label class="ui-search">
+			<span class="sr-only">Rechercher</span>
+			<?php echo $this->Icon->svg('search'); ?>
+			<input type="search" data-list-search placeholder="Rechercher un hôtel, une ville, un contact…" autocomplete="off" enterkeyhint="search">
+		</label>
+		<?php if (count($cities) > 1): ?>
+			<div class="ui-chips" role="group" aria-label="Filtrer par ville">
+				<button type="button" class="ui-chip" data-list-status="all" aria-pressed="true">Toutes <span class="n"><?php echo $n; ?></span></button>
+				<?php foreach ($cities as $c => $k): ?>
+					<button type="button" class="ui-chip" data-list-status="<?php echo h($slug($c)); ?>" aria-pressed="false"><?php echo h(mb_convert_case($c, MB_CASE_TITLE, 'UTF-8')); ?> <span class="n"><?php echo $k; ?></span></button>
+				<?php endforeach; ?>
 			</div>
-		</div>
+		<?php endif; ?>
+		<span class="ui-listbar__count" data-list-count aria-live="polite"><?php echo $n; ?> hôtels</span>
 	</div>
-	<div class="col">
-		<div class="text-end">
-			<!-- Button trigger modal -->
-			<?php
-			echo $this->Html->link(
-				__('<i class="fa-regular fa-plus"></i> Nouveau hôtel'),
-				array('action' => 'add'),
-				array(
-					'escape' => false,
-					'class' => 'btn btn-primary-rounded' // ✅ move it here
-				)
-			);
-			?>
 
-
-		</div>
-	</div>
-</div>
-
-<div class="col-md-12 filter-section"></div>
-<div class="d-grid row-gap-3">
 	<?php if (empty($hotels)): ?>
-		<?php echo $this->element('empty_table'); ?>
-	<?php else: ?>
-	<?php foreach ($hotels as $hotel): ?>
-		<div class="d-flex hotel-card">
-			<?php
-			$width = "100%";
-			if (!empty($hotel['Hotel']['images'])) { ?>
-				<div class="image" style="background-image: url('<?php echo h($this->File->storageUrl('hotels', $hotel['Hotel']['images'], true)); ?>');">
-				</div>
-
-			<?php
-				$width = "58%";
-			} ?>
-			<div class="content-card" style="width:<?php echo $width; ?>;">
-				<div class="d-flex topcart">
-					<div class="head_card">
-						<h3 class="title-card">
-
-							<span> <?php echo $hotel['Hotel']['hotel']; ?></span>
-							<div class="ville">
-								<?php if (!empty($hotel['Ville']['ville'])): ?>
-									<span><i class="fa-regular fa-location-dot"></i> <?php echo $hotel['Ville']['ville']; ?></span>
-								<?php endif; ?>
-								<div class="starts">
-									<?php for ($i = 0; $i < $hotel['Hotel']['etoile']; $i++) {
-									?>
-										<i class="fa-solid fa-star yellow m--3"></i>
-									<?php } ?>
-								</div>
-							</div>
-
-						</h3>
-						<div class="info">
-							<div class="emails">
-								<?php
-								$emails = explode(';', $hotel['Hotel']['mail']);
-								foreach ($emails as $email) { ?>
-									<span class="email"> <i class="fa-regular fa-envelope"></i> <?php echo $email; ?> |&nbsp; </span>
-								<?php } ?>
-							</div>
-							<div>
-								<span class="tel"> <i class="fa-regular fa-phone"></i> <?php echo $hotel['Hotel']['telephone']; ?></span>
-							</div>
-						</div>
-					</div>
-
-					<div class="profil-info">
-
-						<span class="respo">
-							<i class="fa-regular fa-user-tie"></i>
-							<?php echo $hotel['Hotel']['nom_responsable']; ?></span>
-					</div>
-				</div>
-
-
-				<div class="sub-content">
-					<div class="adress">
-						<?php if (!empty($hotel['Hotel']['adresse'])): ?>
-							<span><i class="fa-regular fa-location-dot"></i> <?php echo $hotel['Hotel']['adresse']; ?></span>
-						<?php endif; ?>
-					</div>
-
-
-
-					<div class="reglement">
-						<?php echo $hotel['Hotel']['reglement']; ?>
-					</div>
-
-				</div>
-				<div class="actions text-end">
-
-					<?php echo $this->Html->link(__('Voir'), array('action' => 'view', $hotel['Hotel']['id'])); ?> /
-					<?php echo $this->Html->link(__('modifier'), array('action' => 'edit', $hotel['Hotel']['id'])); ?> /
-					<?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $hotel['Hotel']['id']), array('confirm' => __('Voulez-vous vraiment supprimer cet hôtel ?', $hotel['Hotel']['id']))); ?>
-
-				</div>
-
-			</div>
-
-
+		<div class="ui-list-empty">
+			<?php echo $this->Icon->svg('hotel'); ?>
+			<b>Aucun hôtel conventionné</b>
+			<p>Ajoutez les hôtels partenaires : les collaborateurs pourront y réserver leurs séjours.</p>
+			<?php echo $this->Html->link($this->Icon->svg('plus') . ' Nouvel hôtel', array('action' => 'add'), array('class' => 'ui-btn ui-btn--primary', 'escape' => false)); ?>
 		</div>
-	<?php endforeach; ?>
+	<?php else: ?>
+		<ul class="hgrid">
+			<?php foreach ($hotels as $h):
+				$x = $h['Hotel'];
+				$city = trim((string)($h['Ville']['ville'] ?? ''));
+				$stars = max(0, min(5, (int)$x['etoile']));
+				$emails = array_values(array_filter(array_map('trim', explode(';', (string)$x['mail']))));
+				$rules = trim(preg_replace('/\s+/', ' ', strip_tags((string)$x['reglement'])));
+				$search = $this->Ui->searchText(array($x['hotel'], $city, $x['adresse'], $x['nom_responsable'], $x['telephone'], implode(' ', $emails)));
+				$viewUrl = $this->Html->url(array('action' => 'view', $x['id']));
+			?>
+				<li data-item data-status="<?php echo h($slug($city)); ?>" data-search="<?php echo $search; ?>">
+					<article class="hcard">
+						<a class="hcard__link" href="<?php echo $viewUrl; ?>" aria-label="<?php echo h($x['hotel']); ?>">
+							<span class="hcard__media<?php echo empty($x['images']) ? ' hcard__media--empty' : ''; ?>">
+								<?php if (!empty($x['images'])): ?>
+									<img src="<?php echo h($this->File->storageUrl('hotels', $x['images'])); ?>" alt="" loading="lazy" decoding="async">
+								<?php else: ?>
+									<?php echo $this->Icon->svg('hotel'); ?>
+								<?php endif; ?>
+								<span class="hcard__badges">
+									<?php if ($city !== ''): ?><span class="hcard__city"><?php echo $this->Icon->svg('map-pin', 'ui-ico--sm'); ?><?php echo h(mb_convert_case($city, MB_CASE_TITLE, 'UTF-8')); ?></span><?php endif; ?>
+									<?php if ($stars): ?><span class="hcard__stars" aria-label="<?php echo $stars; ?> étoiles"><?php echo str_repeat('★', $stars); ?></span><?php endif; ?>
+								</span>
+							</span>
+							<span class="hcard__body">
+								<span class="hcard__name"><?php echo h($x['hotel']); ?></span>
+								<?php if (!empty($x['adresse'])): ?><span class="hcard__addr"><?php echo h($x['adresse']); ?></span><?php endif; ?>
+								<?php if ($rules !== ''): ?><span class="hcard__rules"><?php echo h($rules); ?></span><?php endif; ?>
+							</span>
+						</a>
+						<dl class="hcard__contact">
+							<?php if (!empty($x['nom_responsable'])): ?><div><dt><?php echo $this->Icon->svg('user', 'ui-ico--sm'); ?><span class="sr-only">Responsable</span></dt><dd><?php echo h($x['nom_responsable']); ?></dd></div><?php endif; ?>
+							<?php if (!empty($x['telephone'])): ?><div><dt><?php echo $this->Icon->svg('bell', 'ui-ico--sm'); ?><span class="sr-only">Téléphone</span></dt><dd><a href="tel:<?php echo h(preg_replace('/[^0-9+]/', '', $x['telephone'])); ?>"><?php echo h($x['telephone']); ?></a></dd></div><?php endif; ?>
+							<?php if (!empty($emails)): ?><div><dt><?php echo $this->Icon->svg('file-text', 'ui-ico--sm'); ?><span class="sr-only">E-mail</span></dt><dd><a href="mailto:<?php echo h($emails[0]); ?>"><?php echo h($emails[0]); ?></a><?php if (count($emails) > 1): ?> <span class="more">+<?php echo count($emails) - 1; ?></span><?php endif; ?></dd></div><?php endif; ?>
+						</dl>
+						<div class="hcard__actions">
+							<a class="ui-act" href="<?php echo $viewUrl; ?>"><?php echo $this->Icon->svg('eye'); ?> Chambres et tarifs</a>
+							<?php echo $this->Html->link($this->Icon->svg('pencil') . '<span class="sr-only">Modifier</span>', array('action' => 'edit', $x['id']), array('class' => 'ui-act', 'escape' => false, 'title' => 'Modifier')); ?>
+							<?php echo $this->Form->postLink($this->Icon->svg('trash-2') . '<span class="sr-only">Supprimer</span>', array('action' => 'delete', $x['id']), array('class' => 'ui-act ui-act--danger', 'escape' => false, 'title' => 'Supprimer', 'confirm' => 'Supprimer l’hôtel ' . $x['hotel'] . ' ? Cette action est définitive.')); ?>
+						</div>
+					</article>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<div class="ui-list-empty" data-list-noresult hidden>
+			<?php echo $this->Icon->svg('search'); ?>
+			<b>Aucun hôtel trouvé</b>
+			<p>Aucun hôtel ne correspond à cette recherche ou à cette ville.</p>
+		</div>
 	<?php endif; ?>
-</div>
-
 </div>

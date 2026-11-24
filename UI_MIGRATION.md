@@ -35,10 +35,13 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 | 5 | Parc automobile | Voitures/*, Parc/*, Cartecarburants/*, Tagjawazs/*, Referentiels/* | Admin | 🟡 via le pont (calendrier : FullCalendar 3 + jQuery + moment en CDN) |
 | 6 | Appartements | Appartements/*, Beneficiaires/*, Chambres/* | Admin | 🟡 via le pont |
 | 7 | Paramètres : utilisateurs (liste) | Users/index | Admin | ✅ fait (avatars, rôles, recherche) |
+| 7 | Paramètres : hôtels (liste) | Hotels/index | Admin | ✅ fait (annuaire photo, filtre ville) |
 | 7 | Paramètres : reste | Users/add, edit, view ; Roles/* ; Sites/* ; Villes/* ; Hotels/* ; Hotelprices/* | Admin | 🟡 via le pont |
 | – | Pages publiques hôtels (accepter / refuser) | Layouts/vide.ctp + vues Reservations | hôtels (lien e-mail) | ⏳ |
 
 ## Dette restante (globale)
+
+- [x] **Dates** : `AppFormHelper` remplace partout les listes jour/mois/année de Cake par des sélecteurs natifs (date, datetime-local, time). `'nativeDate' => false` pour garder l’ancien rendu sur un champ.
 
 - [ ] **XSS** : plusieurs vues baked affichent des champs sans `h()` (ex. Sites/index : ville, adresse, téléphone, mail). À échapper lors de la réécriture.
 

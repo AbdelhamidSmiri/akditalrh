@@ -54,10 +54,10 @@ class TagjawazsController extends AppController {
 		if ($this->request->is('post')) {
 			$this->Tagjawaz->create();
 			if ($this->Tagjawaz->save($this->request->data)) {
-				$this->Flash->success(__('The tagjawaz has been saved.'));
+				$this->Flash->success(__('Les modifications ont été enregistrées.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Flash->error(__('The tagjawaz could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		}
 		$users = $this->Tagjawaz->User->find('list');
@@ -78,10 +78,10 @@ class TagjawazsController extends AppController {
 		}
 		if ($this->request->is(array('post', 'put'))) {
 			if ($this->Tagjawaz->save($this->request->data)) {
-				$this->Flash->success(__('The tagjawaz has been saved.'));
+				$this->Flash->success(__('Les modifications ont été enregistrées.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Flash->error(__('The tagjawaz could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$options = array('conditions' => array('Tagjawaz.' . $this->Tagjawaz->primaryKey => $id));
@@ -105,9 +105,9 @@ class TagjawazsController extends AppController {
 		}
 		$this->request->allowMethod('post', 'delete');
 		if ($this->Tagjawaz->delete($id)) {
-			$this->Flash->success(__('The tagjawaz has been deleted.'));
+			$this->Flash->success(__('L’élément a été supprimé.'));
 		} else {
-			$this->Flash->error(__('The tagjawaz could not be deleted. Please, try again.'));
+			$this->Flash->error(__('La suppression a échoué. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}

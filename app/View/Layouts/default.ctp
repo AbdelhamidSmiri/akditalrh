@@ -6,6 +6,13 @@
  * Views may set $pageSubtitle and a 'pageActions' block (desktop header buttons).
  */
 $pageTitle = strip_tags((string)$this->fetch('title'));
+// Generated screens keep Cake's default title (the controller name): say what the page does
+$defaultTitle = Inflector::humanize(Inflector::underscore($this->request->params['controller']));
+$verbs = array('add' => 'Ajouter', 'edit' => 'Modifier', 'view' => 'Détail');
+if (strcasecmp($pageTitle, $defaultTitle) === 0 && isset($verbs[$this->request->params['action']])) {
+	$pageTitle = $verbs[$this->request->params['action']] . ' · ' . $pageTitle;
+	$this->assign('title', $pageTitle); // app bar, breadcrumb and <title> read it too
+}
 $pageSubtitle = isset($pageSubtitle) ? $pageSubtitle : '';
 ?>
 <!DOCTYPE html>

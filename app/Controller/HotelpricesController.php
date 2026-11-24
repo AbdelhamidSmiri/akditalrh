@@ -35,10 +35,10 @@ class HotelpricesController extends AppController
 			$this->Hotelprice->create();
 			$this->request->data['Hotelprice']['hotel_id'] = $hotel_id; // Set the hotel_id from the parameter
 			if ($this->Hotelprice->save($this->request->data)) {
-				$this->Session->setFlash(__('The hotelprice has been saved.'));
+				$this->Session->setFlash(__('Les modifications ont été enregistrées.'));
 				return $this->redirect(array("controller" => "Hotels", 'action' => 'view', $hotel_id));
 			} else {
-				$this->Session->setFlash(__('The hotelprice could not be saved. Please, try again.'));
+				$this->Session->setFlash(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		}
 	}
@@ -57,11 +57,11 @@ class HotelpricesController extends AppController
 	// 	}
 	// 	if ($this->request->is(array('post', 'put'))) {
 	// 		if ($this->Hotelprice->save($this->request->data)) {
-	// 			$this->Session->setFlash(__('The hotelprice has been saved.'));
+	// 			$this->Session->setFlash(__('Les modifications ont été enregistrées.'));
 	// 			$h=$this->Hotelprice->findById($id);
 	// 			return $this->redirect(array("controller" => "Hotels", 'action' => 'view', $h['Hotelprice']['hotel_id']));
 	// 		} else {
-	// 			$this->Session->setFlash(__('The hotelprice could not be saved. Please, try again.'));
+	// 			$this->Session->setFlash(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 	// 		}
 	// 	} else {
 	// 		$this->request->data = $this->Hotelprice->findById($id);
@@ -185,9 +185,9 @@ class HotelpricesController extends AppController
 		}
 		$this->request->allowMethod('post', 'delete');
 		if ($this->Hotelprice->delete($id)) {
-			$this->Session->setFlash(__('The hotelprice has been deleted.'));
+			$this->Session->setFlash(__('L’élément a été supprimé.'));
 		} else {
-			$this->Session->setFlash(__('The hotelprice could not be deleted. Please, try again.'));
+			$this->Session->setFlash(__('La suppression a échoué. Réessayez.'));
 		}
 		return $this->redirect($this->referer());
 	}

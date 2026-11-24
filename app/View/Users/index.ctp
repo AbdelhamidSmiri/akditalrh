@@ -22,7 +22,7 @@ $active = function ($etat) {
 	return in_array(strtolower(trim((string)$etat)), array('actif', 'active', '1'), true);
 };
 ?>
-<div class="ui-list" data-list data-present="table">
+<div class="ui-list" data-list data-present="table" data-noun="compte">
 	<div class="ui-listbar">
 		<label class="ui-search">
 			<span class="sr-only">Rechercher</span>

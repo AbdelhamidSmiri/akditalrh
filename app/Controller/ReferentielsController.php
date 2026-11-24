@@ -41,10 +41,10 @@ class ReferentielsController extends AppController {
 		if ($this->request->is('post')) {
 			$this->Referentiel->create();
 			if ($this->Referentiel->save($this->request->data)) {
-				$this->Flash->success(__('The referentiel has been saved.'));
+				$this->Flash->success(__('Les modifications ont été enregistrées.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Flash->error(__('The referentiel could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		}
 	}
@@ -62,10 +62,10 @@ class ReferentielsController extends AppController {
 		}
 		if ($this->request->is(array('post', 'put'))) {
 			if ($this->Referentiel->save($this->request->data)) {
-				$this->Flash->success(__('The referentiel has been saved.'));
+				$this->Flash->success(__('Les modifications ont été enregistrées.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Flash->error(__('The referentiel could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$options = array('conditions' => array('Referentiel.' . $this->Referentiel->primaryKey => $id));
@@ -86,9 +86,9 @@ class ReferentielsController extends AppController {
 		}
 		$this->request->allowMethod('post', 'delete');
 		if ($this->Referentiel->delete($id)) {
-			$this->Flash->success(__('The referentiel has been deleted.'));
+			$this->Flash->success(__('L’élément a été supprimé.'));
 		} else {
-			$this->Flash->error(__('The referentiel could not be deleted. Please, try again.'));
+			$this->Flash->error(__('La suppression a échoué. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}

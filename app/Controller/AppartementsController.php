@@ -154,19 +154,14 @@ class AppartementsController extends AppController
 			$this->Appartement->create();
 			if ($this->Appartement->save($this->request->data)) {
 				$this->Session->setFlash(
-					'Appartement a été ajoutée avec succès.',
+					'L’appartement a été ajouté.',
 					'Flash/success',
 					array(),
 					'success'
 				);
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Session->setFlash(
-					"Appartement n'a pas été ajoutée.",
-					'Flash/success',
-					array(),
-					'success'
-				);
+				$this->Flash->error(__('L’appartement n’a pas été ajouté. Vérifiez les champs et réessayez.'));
 			}
 		}
 		$villes = $this->Appartement->Ville->find('list');
@@ -208,19 +203,13 @@ class AppartementsController extends AppController
 
 			if ($this->Appartement->save($this->request->data)) {
 				$this->Session->setFlash(
-					'Appartement a été modifiée avec succès.',
+					'Les modifications ont été enregistrées.',
 					'Flash/success',
 					array(),
 					'success'
 				);
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Session->setFlash(
-					"Appartement n'a  pas été modifiée .",
-					'Flash/success',
-					array(),
-					'success'
-				);
 				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		} else {

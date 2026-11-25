@@ -236,3 +236,33 @@
 .ui-choice .occ__beds { margin-top: 6px; }
 .ui-choice .occ__beds .bed { width: 24px; height: 20px; }
 .ui-choice .occ__beds .ui-ico { width: 13px; height: 13px; }
+
+/* Number stepper: − [ 4 ] + */
+.ui-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; border: 1px solid var(--line-strong); border-radius: var(--r-2); overflow: hidden; background: var(--surface); }
+.ui-stepper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.ui-stepper button { border: 0; background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; transition: background var(--t-fast), color var(--t-fast); }
+.ui-stepper button:hover { background: var(--accent-soft); color: var(--accent); }
+.ui-stepper button:active { transform: scale(.94); }
+.ui-field .ui-stepper input[type="number"] { border: 0 !important; border-radius: 0; box-shadow: none !important; text-align: center; font: 600 var(--fs-18)/1 var(--font-head); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.ui-stepper input::-webkit-outer-spin-button, .ui-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ui-field.is-invalid .ui-stepper { border-color: var(--danger); }
+
+/* Photo grid (current photos with delete, new photo previews) */
+.photo-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.photo-grid[hidden] { display: none; }
+.photo-grid li { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--surface-3); border: 1px solid var(--line); }
+.photo-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-grid a[data-viewer] { display: block; height: 100%; }
+.photo-grid__cover { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #fff; background: rgba(10, 16, 36, .72); pointer-events: none; }
+.photo-grid__del {
+  position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .92); color: var(--danger) !important; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); transition: transform var(--t-fast), background var(--t-fast);
+}
+.photo-grid__del:hover { background: #fff; transform: scale(1.08); }
+.photo-grid__del .ui-ico { width: 15px; height: 15px; }
+.photo-grid--new { margin-top: 10px; }
+.photo-grid--new li { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+.hcard--preview { pointer-events: none; }
+.ap-note { margin: 10px 2px 0; display: flex; gap: 8px; font-size: var(--fs-12); color: var(--ink-3); }
+.ap-note .ui-ico { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+@media (max-width: 991.98px) { .hcard--preview, .ap-note { display: none; } }

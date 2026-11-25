@@ -32,8 +32,32 @@ class VillesController extends AppController
 		$pageSubtitle = "Liste détaillée des villes existantes";
 		$this->Ville->recursive = 0;
 		$this->set('villes', $this->Ville->find("all"));
+		$this->set('counts', array(
+			'Site' => $this->_countBy('Site', 'ville_id'),
+			'Hotel' => $this->_countBy('Hotel', 'ville_id'),
+			'Appartement' => $this->_countBy('Appartement', 'ville_id'),
+		));
 		$this->set(compact("pageSubtitle", 'title_for_layout'));
 	}
+
+	/**
+	 * Read-only: number of rows per foreign key, e.g. array(roleId => n). For list counters only.
+	 */
+	private function _countBy($model, $fk)
+	{
+		$this->loadModel($model);
+		$rows = $this->{$model}->find('all', array(
+			'fields' => array($model . '.' . $fk, 'COUNT(*) AS n'),
+			'group' => array($model . '.' . $fk),
+			'recursive' => -1,
+		));
+		$out = array();
+		foreach ($rows as $r) {
+			$out[$r[$model][$fk]] = (int)$r[0]['n'];
+		}
+		return $out;
+	}
+
 
 	/**
 	 * view method

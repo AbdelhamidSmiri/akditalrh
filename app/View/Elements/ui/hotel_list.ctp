@@ -21,7 +21,7 @@ foreach ($rows as $r) {
 	$res = $r['Reservation'];
 	$hotelId = $r['Chambre']['hotel_id'] ?? null;
 	$hotelName = ($hotelId !== null && isset($hotels[$hotelId])) ? $hotels[$hotelId] : '';
-	$img = ($hotelId !== null && !empty($hotelImages[$hotelId])) ? $hotelImages[$hotelId] : null;
+	$img = ($hotelId !== null && !empty($hotelImages[$hotelId])) ? trim(explode(',', (string)$hotelImages[$hotelId])[0]) : null; // first of a comma-separated list
 	$token = $this->SecureId->encode('reservation', $res['id']);
 	$kind = $this->Status->kind($res['etat']);
 	$kinds[] = $kind;

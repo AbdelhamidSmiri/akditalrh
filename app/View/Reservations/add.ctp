@@ -274,8 +274,9 @@ $urls = array(
 				hotelsBox.innerHTML = res.hotels.map(function (h) {
 					state.hotels[h.id] = h;
 					var stars = parseInt(h.etoile, 10) || 0;
-					var media = h.images
-						? '<div class="ui-choice__media"><img src="' + esc(URLS.media + '?f=' + encodeURIComponent(h.images)) + '" alt="" loading="lazy"></div>'
+					var cover = String(h.images || '').split(',')[0].trim();
+					var media = cover
+						? '<div class="ui-choice__media"><img src="' + esc(URLS.media + '?f=' + encodeURIComponent(cover)) + '" alt="" loading="lazy"></div>'
 						: '<div class="ui-choice__media ui-choice__media--empty">' + icon('hotel') + '</div>';
 					var rules = plain(h.reglement);
 					return '<label class="ui-choice"><input type="radio" name="ho_hotel" value="' + esc(h.id) + '">' +

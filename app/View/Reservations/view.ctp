@@ -34,7 +34,7 @@ $back = $role === 'Admin' ? array('action' => 'index') : array('action' => 'agen
 		<article class="stayhero" aria-label="Séjour">
 			<div class="stayhero__media<?php echo empty($h['images']) ? ' stayhero__media--empty' : ''; ?>">
 				<?php if (!empty($h['images'])): ?>
-					<img src="<?php echo $this->Html->url(array('controller' => 'media', 'action' => 'serve', 'hotels', '?' => array('f' => $h['images']))); ?>" alt="" decoding="async">
+					<img src="<?php echo $this->Html->url(array('controller' => 'media', 'action' => 'serve', 'hotels', '?' => array('f' => trim(explode(',', (string)$h['images'])[0])))); ?>" alt="" decoding="async">
 				<?php else: ?>
 					<?php echo $this->Icon->svg('hotel'); ?>
 				<?php endif; ?>

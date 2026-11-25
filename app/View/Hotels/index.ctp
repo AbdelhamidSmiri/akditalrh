@@ -54,13 +54,14 @@ $this->set('pageSubtitle', $n . ' hôtel' . ($n > 1 ? 's' : '') . ' partenaire' 
 				$rules = trim(preg_replace('/\s+/', ' ', strip_tags((string)$x['reglement'])));
 				$search = $this->Ui->searchText(array($x['hotel'], $city, $x['adresse'], $x['nom_responsable'], $x['telephone'], implode(' ', $emails)));
 				$viewUrl = $this->Html->url(array('action' => 'view', $x['id']));
+				$cover = trim(explode(',', (string)$x['images'])[0]); // images is a comma-separated list
 			?>
 				<li data-item data-status="<?php echo h($slug($city)); ?>" data-search="<?php echo $search; ?>">
 					<article class="hcard">
 						<a class="hcard__link" href="<?php echo $viewUrl; ?>" aria-label="<?php echo h($x['hotel']); ?>">
-							<span class="hcard__media<?php echo empty($x['images']) ? ' hcard__media--empty' : ''; ?>">
-								<?php if (!empty($x['images'])): ?>
-									<img src="<?php echo h($this->File->storageUrl('hotels', $x['images'])); ?>" alt="" loading="lazy" decoding="async">
+							<span class="hcard__media<?php echo $cover === '' ? ' hcard__media--empty' : ''; ?>">
+								<?php if ($cover !== ''): ?>
+									<img src="<?php echo h($this->File->storageUrl('hotels', $cover)); ?>" alt="" loading="lazy" decoding="async">
 								<?php else: ?>
 									<?php echo $this->Icon->svg('hotel'); ?>
 								<?php endif; ?>

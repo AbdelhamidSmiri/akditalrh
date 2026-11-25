@@ -38,23 +38,26 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 | 6 | Logements : liste, détail, confirmation | Appartements/index, view, success | Admin | ✅ fait (cartes photo, occupation lit par lit, filtre places libres / ville) |
 | 6 | Logements : affectation | Beneficiaires/add, index | Admin | ✅ fait (3 étapes, recherche AJAX avec jeton CSRF, sans jQuery ni CDN) |
 | 6 | Logements : création, modification | Appartements/add, edit | Admin | ✅ fait (photos : aperçu, ajout, suppression ; capacité ; aperçu de la carte) |
-| 6 | Logements : reste | Beneficiaires/view, edit ; Chambres/* | Admin | 🟡 via le pont |
+| 6 | Logements : reste | Beneficiaires/view, edit | Admin | 🟡 via le pont |
 | 7 | Paramètres : utilisateurs (liste) | Users/index | Admin | ✅ fait (avatars, rôles, recherche) |
 | 7 | Paramètres : hôtels (liste) | Hotels/index | Admin | ✅ fait (annuaire photo, filtre ville) |
-| 7 | Paramètres : reste | Users/add, edit, view ; Roles/* ; Sites/* ; Villes/* ; Hotels/* ; Hotelprices/* | Admin | 🟡 via le pont |
+| 7 | Paramètres : utilisateurs | Users/add, edit, view (profil) | Admin, tous pour leur profil | ✅ fait (règles du mot de passe en direct, MFA sur le profil) |
+| 7 | Paramètres : rôles, sites, villes | Roles/*, Sites/*, Villes/* | Admin | ✅ fait (compteurs calculés côté serveur, champs échappés) |
+| 7 | Paramètres : hôtels | Hotels/add, edit, view | Admin | ✅ fait (chambres et tarifs en feuilles, sans flatpickr ni modales Bootstrap) |
+| 7 | Paramètres : reste | Chambres/* (pages autonomes) ; Hotelprices/index, view, add | Admin | 🟡 via le pont. Hotelprices/index, view et add sont du code mort (pas d’action index/view ; add écrit un `hotel_id` absent de la table) : à supprimer. |
 | – | Pages publiques hôtels (accepter / refuser) | Layouts/vide.ctp + vues Reservations | hôtels (lien e-mail) | ⏳ |
 
 ## Dette restante (globale)
 
 - [x] **Dates** : `AppFormHelper` remplace partout les listes jour/mois/année de Cake par des sélecteurs natifs (date, datetime-local, time). `'nativeDate' => false` pour garder l’ancien rendu sur un champ.
 
-- [ ] **XSS** : plusieurs vues baked affichent des champs sans `h()` (ex. Sites/index : ville, adresse, téléphone, mail). À échapper lors de la réécriture.
+- [ ] **XSS** : les vues baked restantes (Chambres/*, Beneficiaires/view, edit) affichent encore des champs sans `h()`. Sites/index est corrigé.
 
 - [ ] **Assignation de masse sur edit** : `VolreservationsController::edit()` et `ReservationsController::edit()` enregistrent tous les champs postés (statut, user_id, fichiers…). Les nouveaux formulaires n’envoient que les champs prévus, mais le serveur devrait limiter les champs par rôle (`fieldList`).
 
 - [ ] **Font Awesome** : encore chargé en local (`css/fontawesome.css` + `webroot/webfonts`) pour les vues non migrées. Le supprimer quand plus aucune vue n'utilise `fa-`.
 - [ ] **lucide.min.js** (358 Ko) : chargé seulement dans `vide.ctp`. Le remplacer par le sprite, puis supprimer le fichier.
-- [ ] **CDN dans les vues** : Chambres/add + edit, Hotels/view.
+- [ ] **CDN dans les vues** : Chambres/add + edit.
 - [ ] Quand plus aucun CDN ne reste : resserrer la CSP dans `AppController::_sendSecurityHeaders()` (retirer cdn.jsdelivr.net, cdnjs, code.jquery.com, fonts.googleapis/gstatic, site-assets.fontawesome.com).
 - [ ] **PWA** : `manifest.webmanifest`, icônes PNG 192 et 512 (générées depuis le logo), service worker qui ne met en cache que `/dist/` et `/img/`, jamais les pages authentifiées. Ajouter le type MIME `.webmanifest` dans `.htaccess`.
 - [ ] `sidebar_styles.css` : n'est plus utilisé que par `vide.ctp` ; à supprimer après la migration des pages publiques.
@@ -65,6 +68,9 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 - [ ] **Données importées** : certains textes contiennent littéralement `??` à la place des accents (ex. statut `Bloqu??`, catégorie `Directeur P??le`). Ce n’est pas un problème d’affichage : il faut corriger ces valeurs en base.
 
 - [x] **Photos orphelines** : `AppartementsController::delete()` efface maintenant les photos de l’appartement une fois la ligne supprimée. Les fichiers laissés par les suppressions antérieures restent dans `storage/files/appartements`.
+
+- [ ] **Photo de chambre remplacée** : `ChambresController::edit()` enregistre la nouvelle photo mais laisse l’ancienne dans `storage/files/chambres`.
+- [ ] **Hotelprices::edit()** : `delete_ids` vient du navigateur et n’est pas vérifié par rapport à l’hôtel. Réservé à l’admin, mais à restreindre aux tarifs des chambres de l’hôtel.
 
 ## Build
 

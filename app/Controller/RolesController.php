@@ -33,8 +33,28 @@ class RolesController extends AppController
 
 		$this->Role->recursive = 0;
 		$this->set('roles', $this->Role->find("all"));
+		$this->set('userCounts', $this->_countBy('User', 'role_id'));
 		$this->set(compact("pageSubtitle", 'title_for_layout'));
 	}
+
+	/**
+	 * Read-only: number of rows per foreign key, e.g. array(roleId => n). For list counters only.
+	 */
+	private function _countBy($model, $fk)
+	{
+		$this->loadModel($model);
+		$rows = $this->{$model}->find('all', array(
+			'fields' => array($model . '.' . $fk, 'COUNT(*) AS n'),
+			'group' => array($model . '.' . $fk),
+			'recursive' => -1,
+		));
+		$out = array();
+		foreach ($rows as $r) {
+			$out[$r[$model][$fk]] = (int)$r[0]['n'];
+		}
+		return $out;
+	}
+
 
 	/**
 	 * view method

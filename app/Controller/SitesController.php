@@ -36,8 +36,34 @@ class SitesController extends AppController
 		$pageSubtitle = "Visualisez et gérez les informations des sites par ville, adresse et contact.";
 		$this->Site->recursive = 0;
 		$this->set('sites', $this->Site->find("all"));
+		$flights = $this->_countBy('Volreservation', 'site_id');
+		$stays = $this->_countBy('Reservation', 'site_id');
+		$requestCounts = array();
+		foreach ($flights + $stays as $id => $unused) {
+			$requestCounts[$id] = (isset($flights[$id]) ? $flights[$id] : 0) + (isset($stays[$id]) ? $stays[$id] : 0);
+		}
+		$this->set('requestCounts', $requestCounts);
 		$this->set(compact("pageSubtitle", 'title_for_layout'));
 	}
+
+	/**
+	 * Read-only: number of rows per foreign key, e.g. array(roleId => n). For list counters only.
+	 */
+	private function _countBy($model, $fk)
+	{
+		$this->loadModel($model);
+		$rows = $this->{$model}->find('all', array(
+			'fields' => array($model . '.' . $fk, 'COUNT(*) AS n'),
+			'group' => array($model . '.' . $fk),
+			'recursive' => -1,
+		));
+		$out = array();
+		foreach ($rows as $r) {
+			$out[$r[$model][$fk]] = (int)$r[0]['n'];
+		}
+		return $out;
+	}
+
 
 	/**
 	 * view method

@@ -1,30 +1,8 @@
-<div class="villes form">
-	<?php echo $this->Form->create('Ville'); ?>
-
-	<div class="row">
-		<div class="col"></div>
-		<div class="col-8">
-
-			<div class="row">
-				<div class='col-12'>
-					<?php
-					echo $this->Form->input('id', array('placeholder' => ''));
-					?>
-				</div>
-				<div class='col-12'>
-					<?php
-					echo $this->Form->input('ville', array('label' => 'Ville', 'placeholder' => ''));
-					?>
-				</div>
-				<div class='submit-section'>
-					<button type="submit" class="btn btn-submit">
-						<i class="fa-solid fa-paper-plane"></i> Envoyer
-					</button>
-				</div><?php echo $this->Form->end(); ?>
-			</div>
-		</div>
-		<div class="col"></div>
-
-
-	</div>
-</div>
+<?php
+/** Modifier la ville. Posts to VillesController::edit() (unchanged). Form: Elements/forms/ville.ctp */
+$id = $this->Form->value('Ville.id');
+$this->assign('bodyClass', 'page-form');
+$this->assign('title', 'Modifier la ville');
+$this->set('pageSubtitle', (string)($this->Form->value('Ville.ville')));
+echo $this->Html->link($this->Icon->svg('arrow-left') . ' Retour à la ville', array('action' => 'view', $id), array('class' => 'ui-back', 'escape' => false));
+echo $this->element('forms/ville', array('cancel' => array('action' => 'view', $id), 'isEdit' => true));

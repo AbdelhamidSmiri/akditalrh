@@ -108,7 +108,21 @@ class HotelsController extends AppController
 		$title_for_layout = "Ajouter un Hôtel";
 		$pageSubtitle = "Remplissez le formulaire pour créer un nouvel hôtel";
 		if ($this->request->is('post')) {
-			$this->request->data['Hotel']['images'] = $this->uploadFile('hotels', $this->request->data['Hotel']['images']);
+			// One or several photos (images[]); stored comma-separated, as edit() does
+			$files = isset($this->request->data['Hotel']['images']) ? $this->request->data['Hotel']['images'] : array();
+			if (isset($files['tmp_name'])) {
+				$files = array($files);
+			}
+			$stored = array();
+			foreach ((array)$files as $file) {
+				if (is_array($file) && isset($file['error']) && $file['error'] === 0) {
+					$name = $this->uploadFile('hotels', $file);
+					if ($name) {
+						$stored[] = $name;
+					}
+				}
+			}
+			$this->request->data['Hotel']['images'] = implode(',', $stored);
 			// Création d'une nouvelle entité
 			$this->Hotel->create();
 
@@ -137,10 +151,10 @@ class HotelsController extends AppController
 
 			// Sauvegarde
 			if ($this->Hotel->save($this->request->data)) {
-				$this->Session->setFlash(__('L\'hôtel a été ajouté avec succès.'), 'default', array('class' => 'alert alert-success'));
+				$this->Flash->success(__('L’hôtel a été ajouté.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Session->setFlash(__('Erreur lors de l\'ajout du L\'hôtel.'), 'default', array('class' => 'alert alert-danger'));
+				$this->Flash->error(__('L’hôtel n’a pas été ajouté. Vérifiez les champs et réessayez.'));
 			}
 		}
 
@@ -185,6 +199,9 @@ class HotelsController extends AppController
 				}
 
 				$deletedImages = explode(',', $deletedImagesString);
+				// Only this hotel's own photos may be deleted (the list comes from the browser)
+				$ownImages = array_filter(array_map('trim', explode(',', (string)$existingImages)));
+				$deletedImages = array_values(array_intersect(array_map('trim', $deletedImages), $ownImages));
 				$this->deleteImages($deletedImages);
 
 				// Remove deleted images from existing images list
@@ -252,10 +269,10 @@ class HotelsController extends AppController
 			unset($this->request->data['Hotel']['ville_autre']);
 
 			if ($this->Hotel->save($this->request->data)) {
-				$this->Session->setFlash(__('Les modifications ont été enregistrées.'));
+				$this->Flash->success(__('Les modifications ont été enregistrées.'));
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Session->setFlash(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$options = array('conditions' => array('Hotel.' . $this->Hotel->primaryKey => $id));

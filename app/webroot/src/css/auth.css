@@ -109,3 +109,17 @@ body.auth { margin: 0; min-height: 100dvh; background: var(--surface); color: va
 }
 @media (prefers-reduced-motion: reduce) { .auth-visual img.bg { animation: none; } }
 .mfa-card { max-width: 880px; } .mfa-card--narrow { max-width: 560px; }
+
+/* "Se connecter avec Google" (Google's own G mark, neutral button per their branding rules) */
+.auth-or { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: var(--ink-3); font-size: var(--fs-13); }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth-google {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 16px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); color: var(--ink) !important;
+  font: 500 var(--fs-15)/1 var(--font-ui); text-decoration: none; transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+}
+.auth-google:hover { background: var(--surface-2); border-color: var(--ink-3); }
+.auth-google:active { transform: scale(.985); }
+.auth-google:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.auth-google__g { width: 20px; height: 20px; flex: none; }
+.auth-google.is-loading { opacity: .7; pointer-events: none; }

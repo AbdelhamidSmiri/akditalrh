@@ -72,6 +72,21 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 - [ ] **Photo de chambre remplacée** : `ChambresController::edit()` enregistre la nouvelle photo mais laisse l’ancienne dans `storage/files/chambres`.
 - [ ] **Hotelprices::edit()** : `delete_ids` vient du navigateur et n’est pas vérifié par rapport à l’hôtel. Réservé à l’admin, mais à restreindre aux tarifs des chambres de l’hôtel.
 
+## Connexion avec Google
+
+Bouton « Se connecter avec Google » sur la page de connexion (masqué tant que `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` sont vides).
+Flux OpenID Connect côté serveur (`app/Lib/GoogleSignIn.php`, `UsersController::google_login()` / `google_callback()`), sans SDK JavaScript ni CDN.
+
+- **Comptes** : seule une adresse Google égale à l’identifiant (username) d’un compte MGR existant peut se connecter. Aucun compte n’est créé.
+- **MFA** : mêmes règles que la connexion par mot de passe (code TOTP si activé, activation imposée pour les rôles de `MFA_REQUIRED_ROLES`).
+- **Contrôles** : state unique (10 min) contre le CSRF, nonce, émetteur, audience, expiration, e-mail vérifié par Google, domaines autorisés (`GOOGLE_ALLOWED_DOMAINS`), limitation des tentatives. Journal d’audit : `login_google_*` (sans le code dans l’URL).
+
+À faire dans Google Cloud Console (client OAuth « Application Web ») :
+- [ ] **URI de redirection autorisés** : `https://mgr.myakdital.ma/users/google_callback` (prod) et `http://localhost:8080/akditalmgr_after_design/users/google_callback` (local).
+- [ ] **Code secret** : coller le code secret complet dans `.env` (`GOOGLE_CLIENT_SECRET`). Celui fourni est refusé par Google (`invalid_client`).
+- [ ] **Écran de consentement** : type « Interne » si le domaine akdital.ma est un Google Workspace (seuls les comptes de l’organisation), sinon publier l’application.
+- [ ] Sur le serveur : renseigner les variables `GOOGLE_*` de `.env.example`. `GOOGLE_CA_BUNDLE` seulement si PHP ne vérifie pas le certificat HTTPS de Google (erreur curl 60).
+
 ## Build
 
 ```

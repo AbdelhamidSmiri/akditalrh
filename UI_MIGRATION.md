@@ -64,7 +64,7 @@ Branche : `feature/ui-redesign`. Système de design : voir `DESIGN.md` (racine).
 
 - [ ] **Données importées** : certains textes contiennent littéralement `??` à la place des accents (ex. statut `Bloqu??`, catégorie `Directeur P??le`). Ce n’est pas un problème d’affichage : il faut corriger ces valeurs en base.
 
-- [ ] **Photos orphelines** : `AppartementsController::delete()` supprime la ligne mais laisse ses photos dans `storage/files/appartements`. À nettoyer côté serveur (même logique que `deleteImage`).
+- [x] **Photos orphelines** : `AppartementsController::delete()` efface maintenant les photos de l’appartement une fois la ligne supprimée. Les fichiers laissés par les suppressions antérieures restent dans `storage/files/appartements`.
 
 ## Build
 

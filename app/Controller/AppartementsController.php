@@ -232,20 +232,20 @@ class AppartementsController extends AppController
 			throw new NotFoundException(__('Invalid appartement'));
 		}
 		$this->request->allowMethod('post', 'delete');
+		// Read the photo list first: the files are removed only once the row is gone.
+		$images = json_decode((string)$this->Appartement->field('images', array('Appartement.id' => $id)), true);
+		$images = is_array($images) ? array_filter($images, 'is_string') : array();
 		if ($this->Appartement->delete($id)) {
-			$this->Session->setFlash(
-				'Appartement a été supprimé avec succès.',
-				'Flash/success',
-				array(),
-				'success'
-			);
+			App::uses('FileStorage', 'Lib');
+			foreach ($images as $name) {
+				$path = FileStorage::path('appartements', $name); // sanitised; null when missing
+				if ($path && is_file($path)) {
+					@unlink($path);
+				}
+			}
+			$this->Session->setFlash('L’appartement a été supprimé.', 'Flash/success', array(), 'success');
 		} else {
-			$this->Session->setFlash(
-				"Appartement n'a pas été supprimé.",
-				'Flash/success',
-				array(),
-				'success'
-			);
+			$this->Flash->error(__('La suppression a échoué. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}

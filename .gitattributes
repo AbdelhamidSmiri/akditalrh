@@ -36,3 +36,8 @@
 *.woff binary
 *.ttf binary
 *.eot binary
+*.woff2 binary
+*.svg text
+*.webp binary
+*.xlsx binary
+*.gz binary

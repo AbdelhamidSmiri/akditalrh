@@ -1,501 +1,155 @@
 <?php
-// Calculs des statistiques
-$beneficiaires = !empty($appartement['Beneficiaire']) ? $appartement['Beneficiaire'] : [];
-$stats = [
-    'total' => count($beneficiaires),
-    'en_cours' => 0,
-    'valider' => 0,
-    'checkin' => 0,
-    'checkout' => 0,
-    'annuler' => 0,
-    'capacite' => $appartement['Appartement']['capacite'],
-    'occupation_actuelle' => 0,
-    'revenus_estimés' => 0,
-    'jours_total_occupation' => 0
-];
+/**
+ * Détail d'un appartement. Data: AppartementsController::view() ($appartement with Ville + Beneficiaire[], $sites, $users).
+ */
+$a = $appartement['Appartement'];
+$city = mb_convert_case(trim((string)($appartement['Ville']['ville'] ?? '')), MB_CASE_TITLE, 'UTF-8');
+$isWomen = stripos((string)$a['sexe'], 'f') === 0;
+$images = json_decode((string)$a['images'], true);
+$images = is_array($images) ? array_values(array_filter($images, 'is_string')) : array();
+$capa = max(0, (int)$a['capacite']);
 
-$beneficiaires_actifs = [];
-$beneficiaires_historique = [];
-
-foreach ($beneficiaires as $beneficiaire) {
-    switch ($beneficiaire['etat']) {
-        case 'En cours':
-            $stats['en_cours']++;
-            $beneficiaires_actifs[] = $beneficiaire;
-            break;
-        case 'Valider':
-            $stats['valider']++;
-            $beneficiaires_actifs[] = $beneficiaire;
-            break;
-        case 'Checkin':
-            $stats['checkin']++;
-            $stats['occupation_actuelle']++;
-            $beneficiaires_actifs[] = $beneficiaire;
-            break;
-        case 'Checkout':
-            $stats['checkout']++;
-            $beneficiaires_historique[] = $beneficiaire;
-            break;
-        case 'Annuler':
-            $stats['annuler']++;
-            $beneficiaires_historique[] = $beneficiaire;
-            break;
-    }
+$active = array();
+$history = array();
+$here = 0;
+foreach ((array)($appartement['Beneficiaire'] ?? array()) as $b) {
+	if (in_array($b['etat'], array('Checkout', 'Annuler'), true)) {
+		$history[] = $b;
+	} else {
+		$active[] = $b;
+		if ($b['etat'] === 'Checkin') {
+			$here++;
+		}
+	}
 }
+$byStart = function ($x, $y) {
+	return strcmp((string)$y['date_debut'], (string)$x['date_debut']);
+};
+usort($active, $byStart);
+usort($history, $byStart);
+$free = max(0, $capa - $here);
+$pct = $capa > 0 ? (int)round(min($capa, $here) / $capa * 100) : 0;
 
-// Calcul du taux d'occupation
-$taux_occupation = $stats['capacite'] > 0 ? round(($stats['occupation_actuelle'] / $stats['capacite']) * 100, 1) : 0;
+$this->assign('title', $a['nom']);
+$this->set('pageSubtitle', 'Appartement ' . ($isWomen ? 'femmes' : 'hommes') . ($city !== '' ? ' à ' . $city : '') . ' · ' . $here . ' / ' . $capa . ' places occupées');
+$this->assign('pageActions',
+	$this->Html->link($this->Icon->svg('users') . ' Affecter un collaborateur', array('controller' => 'beneficiaires', 'action' => 'add'), array('class' => 'ui-btn ui-btn--primary', 'escape' => false))
+	. $this->Html->link($this->Icon->svg('pencil') . ' Modifier', array('action' => 'edit', $a['id']), array('class' => 'ui-btn ui-btn--secondary', 'escape' => false))
+);
 
-// Fonction pour calculer les jours restants
-function calculerJoursRestants($dateDebut, $dateFin)
-{
-    if (!$dateDebut || !$dateFin) return 0;
-    $debut = new DateTime($dateDebut);
-    $fin = new DateTime($dateFin);
-    $aujourd_hui = new DateTime();
-
-    if ($aujourd_hui > $fin) return 0;
-    if ($aujourd_hui < $debut) return $debut->diff($fin)->days;
-
-    return $aujourd_hui->diff($fin)->days;
-}
-
-function calculerDureeTotal($dateDebut, $dateFin)
-{
-    if (!$dateDebut || !$dateFin) return 0;
-    $debut = new DateTime($dateDebut);
-    $fin = new DateTime($dateFin);
-    return $debut->diff($fin)->days;
-}
+$person = function ($b, $compact = false) use ($sites, $users) {
+	$start = $this->Ui->ts($b['date_debut']);
+	$end = $this->Ui->ts($b['date_fin']);
+	$total = ($start && $end && $end > $start) ? (int)round(($end - $start) / 86400) : 0;
+	$done = ($start && $total) ? max(0, min($total, (int)floor((strtotime('today') - $start) / 86400))) : 0;
+	$pct = $total ? (int)round($done / $total * 100) : 0;
+	$left = $total - $done;
+	ob_start(); ?>
+	<li class="occupant">
+		<span class="ui-avatar ui-avatar--lg"><?php echo $this->Ui->initials($b['nom'], ''); ?></span>
+		<div class="occupant__main">
+			<div class="occupant__top">
+				<b><?php echo h($b['nom']); ?></b>
+				<?php echo $this->Status->badge($b['etat']); ?>
+			</div>
+			<div class="occupant__meta">
+				<span><?php echo $this->Icon->svg('calendar', 'ui-ico--sm'); ?><?php echo $this->Ui->dateRange($b['date_debut'], $b['date_fin']) ?: '—'; ?></span>
+				<?php if (!empty($b['status'])): ?><span><?php echo h($b['status']); ?></span><?php endif; ?>
+				<?php if (!empty($b['site_id']) && isset($sites[$b['site_id']])): ?><span><?php echo h($sites[$b['site_id']]); ?></span><?php endif; ?>
+				<?php if (!$compact && !empty($b['telephone'])): ?><a href="tel:<?php echo h(preg_replace('/[^0-9+]/', '', $b['telephone'])); ?>"><?php echo h($b['telephone']); ?></a><?php endif; ?>
+			</div>
+			<?php if (!$compact && $b['etat'] === 'Checkin' && $total): ?>
+				<div class="occupant__progress">
+					<div class="occ__bar"><span style="width: <?php echo $pct; ?>%"></span></div>
+					<small><?php echo $left > 0 ? $left . ' jour' . ($left > 1 ? 's' : '') . ' restant' . ($left > 1 ? 's' : '') : 'Départ prévu aujourd’hui'; ?></small>
+				</div>
+			<?php endif; ?>
+			<?php if (!$compact && !empty($b['note'])): ?><p class="occupant__note"><?php echo h($b['note']); ?></p><?php endif; ?>
+		</div>
+		<div class="occupant__actions">
+			<?php echo $this->Html->link($this->Icon->svg('eye') . '<span class="sr-only">Voir</span>', array('controller' => 'beneficiaires', 'action' => 'view', $b['id']), array('class' => 'ui-act', 'escape' => false, 'title' => 'Voir')); ?>
+			<?php echo $this->Html->link($this->Icon->svg('pencil') . '<span class="sr-only">Modifier</span>', array('controller' => 'beneficiaires', 'action' => 'edit', $b['id']), array('class' => 'ui-act', 'escape' => false, 'title' => 'Modifier')); ?>
+			<?php echo $this->Form->postLink($this->Icon->svg('trash-2') . '<span class="sr-only">Supprimer</span>', array('controller' => 'beneficiaires', 'action' => 'delete', $b['id']), array('class' => 'ui-act ui-act--danger', 'escape' => false, 'title' => 'Supprimer', 'confirm' => 'Supprimer l’affectation de ' . $b['nom'] . ' ? Cette action est définitive.')); ?>
+		</div>
+	</li>
+	<?php return ob_get_clean();
+};
 ?>
-<style>
-    .tech-card {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        padding: 1rem;
-        border: 1px solid #eee;
-        border-radius: 10px;
-        width: 300px;
-    }
+<?php echo $this->Html->link($this->Icon->svg('arrow-left') . ' Retour aux logements', array('action' => 'index'), array('class' => 'ui-back', 'escape' => false)); ?>
 
-    .icon-box {
-        background-color: #6f42c1;
-        color: white;
-        border-radius: 10px;
-        width: 40px;
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: bold;
-        font-size: 20px;
-    }
-
-    .progress-container {
-        flex-grow: 1;
-    }
-
-    .progress {
-        height: 6px;
-        border-radius: 3px;
-    }
-
-    .label-text {
-        font-size: 0.875rem;
-        color: #6c757d;
-    }
-
-    .progress-text {
-        font-size: 0.875rem;
-        color: #6c757d;
-        margin-left: 5px;
-    }
-
-    .progress {
-        height: 6px;
-        border-radius: 3px;
-    }
-
-    .progress-text {
-        font-size: 0.875rem;
-        color: #6c757d;
-        margin-top: 5px;
-    }
-
-    .progress {
-        height: 6px;
-        border-radius: 3px;
-        flex-grow: 1;
-        margin-right: 10px;
-    }
-
-    element.style {
-        width: 44%;
-    }
-
-    .bg-primary-progress {
-        color: rgb(27, 132, 255);
-        background-color: #1B84FF !important;
-    }
-
-    .bg-light-primary {
-        background-color: #E9F3FF !important;
-    }
-
-    .progress-wrapper {
-        display: flex;
-        align-items: center;
-        width: 200px;
-        /* ou 100% selon besoin */
-    }
-
-    .percent-text {
-        font-size: 0.875rem;
-        color: #6c757d;
-        white-space: nowrap;
-    }
-</style>
-<div class="row g-3 mb-5">
-    <div class="col-12 col-md-4 col-lg-3">
-        <div class="card view-card border-1 h-100">
-            <div class="stats-card card-body d-flex align-items-center justify-content-between p-3">
-                <div class="d-flex flex-column">
-                    <div class="stats-number mb-1" style="font-size: 2.5rem; font-weight: 600; line-height: 1;">
-                        <?php echo $stats['occupation_actuelle']; ?>/<?php echo $stats['capacite']; ?>
-                    </div>
-                    <div class="stats-label mb-0 text-muted" style="font-size: 0.95rem; font-weight: 400; line-height: 1.3;">
-                        Occupation Actuelle
-                    </div>
-                </div>
-                <div class="stat-icon d-flex align-items-center justify-content-center flex-shrink-0">
-                    <i class="fas fa-users"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4 col-lg-3">
-        <div class="card view-card border-1 h-100">
-            <div class="stats-card card-body d-flex align-items-center justify-content-between p-3">
-                <div class="d-flex flex-column">
-                    <div class="stats-number mb-1" style="font-size: 2.5rem; font-weight: 600; line-height: 1;">
-                        <?php echo $stats['en_cours']; ?>
-                    </div>
-                    <div class="stats-label mb-0 text-muted" style="font-size: 0.95rem; font-weight: 400; line-height: 1.3;">
-                        En Cours
-                    </div>
-                </div>
-                <div class="stat-icon d-flex align-items-center justify-content-center flex-shrink-0">
-                    <i class="fas fa-clock"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Card 6 - Validées -->
-    <div class="col-12 col-md-4 col-lg-3">
-        <div class="card view-card border-1 h-100">
-            <div class="stats-card card-body d-flex align-items-center justify-content-between p-3">
-                <div class="d-flex flex-column">
-                    <div class="stats-number mb-1" style="font-size: 2.5rem; font-weight: 600; line-height: 1;">
-                        <?php echo $stats['valider']; ?>
-                    </div>
-                    <div class="stats-label mb-0 text-muted" style="font-size: 0.95rem; font-weight: 400; line-height: 1.3;">
-                        Validés
-                    </div>
-                </div>
-                <div class="stat-icon d-flex align-items-center justify-content-center flex-shrink-0">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-12 col-md-4 col-lg-3">
-        <div class="card view-card border-1 h-100">
-            <div class="stats-card card-body d-flex align-items-center justify-content-between p-3">
-                <div class="d-flex flex-column">
-                    <div class="stats-number  mb-1" style="font-size: 2.5rem; font-weight: 600; line-height: 1;">
-                        <?php echo $stats['checkin']; ?>
-                    </div>
-                    <div class="stats-label mb-0 text-muted" style="font-size: 0.95rem; font-weight: 400; line-height: 1.3;">
-                        Check-in
-                    </div>
-                </div>
-                <div class="stat-icon d-flex align-items-center justify-content-center flex-shrink-0">
-                    <i class="fas fa-sign-in-alt"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4 col-lg-3">
-        <div class="card view-card border-1 h-100">
-            <div class="stats-card card-body d-flex align-items-center justify-content-between p-3">
-                <div class="d-flex flex-column">
-                    <div class="stats-number  mb-1" style="font-size: 2.5rem; font-weight: 600; line-height: 1;">
-                        <?php echo $stats['checkout']; ?>
-                    </div>
-                    <div class="stats-label mb-0 text-muted" style="font-size: 0.95rem; font-weight: 400; line-height: 1.3;">
-                        Check-out </div>
-                </div>
-                <div class="stat-icon d-flex align-items-center justify-content-center flex-shrink-0">
-                    <i class="fas fa-sign-out-alt"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-12 col-md-4 col-lg-3">
-        <div class="card view-card border-1 h-100">
-            <div class="stats-card card-body d-flex align-items-center justify-content-between p-3">
-                <div class="d-flex flex-column">
-                    <div class="stats-number  mb-1" style="font-size: 2.5rem; font-weight: 600; line-height: 1;">
-                        <?php echo $stats['annuler']; ?>
-                    </div>
-                    <div class="stats-label mb-0 text-muted" style="font-size: 0.95rem; font-weight: 400; line-height: 1.3;">
-                        Annulés </div>
-                </div>
-                <div class="stat-icon d-flex align-items-center justify-content-center flex-shrink-0">
-                    <i class="fas fa-ban"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-</div>
-<!-- Statistiques principales -->
-
-<div class="users view mb-5">
-
-    <div class="col-md-12 mb-4">
-        <span class="little-title">Informations générales</span>
-        <div class="actions">
-        </div>
-    </div>
-
-
-    <div class="card view-card">
-        <div class="card-body">
-            <div class="col-12">
-                <div class="row row-gap-3">
-                    <div class="col-md-4">
-                        <div class="info">
-                            <label>Nom ou identifiant de l’appartement</label>
-                            <div class="little-title">
-                                <?php echo h($appartement['Appartement']['nom']); ?>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="info">
-                            <label>Capacité totale</label>
-                            <span><?php echo h($appartement['Appartement']['capacite']); ?> personnes</span>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="info">
-                            <label>Occupants actuels</label>
-                            <span><?php echo $stats['occupation_actuelle']; ?></span>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="info">
-                            <label>Chambres libres</label>
-                            <span>
-                                <?php
-                                $disponible = $stats['capacite'] - $stats['occupation_actuelle'];
-                                echo $disponible;
-                                ?>
-                            </span>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="info">
-                            <label>Adresse / Ville</label>
-                            <span>
-                                <?php echo h(ucwords(strtolower($appartement['Appartement']['adresse']))); ?> , <?php echo h(ucwords(strtolower(!empty($appartement['Ville']['ville']) ? $appartement['Ville']['ville'] : ''))); ?>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="affecter"> <button class="btn btn-primary-rounded affecter-btn" type="button">
-                                Affecter ce logement
-                            </button></div>
-
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<div class="col-md-12 mb-4">
-    <span class="little-title">Affectations en cours</span>
-    <div class="actions">
-    </div>
-</div>
-<div class="content-table">
-    <table class="table table-akdital mb-5">
-        <thead>
-            <tr>
-                <th>Site</th>
-                <th>Affecté par</th>
-                <th>Nom</th>
-                <th>État</th>
-                <th>Période</th>
-                <th>Analyse Temporelle</th>
-                <th>Note</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($beneficiaires_actifs as $beneficiaire): ?>
-                <tr>
-                    <td><?php echo isset($sites[$beneficiaire['site_id']]) ? $sites[$beneficiaire['site_id']] : 'N/A'; ?></td>
-                    <td><?php echo isset($users[$beneficiaire['user_id']]) ? $users[$beneficiaire['user_id']] : 'N/A'; ?></td>
-                    <td><strong><?php echo h($beneficiaire['nom']); ?></strong></td>
-
-                  <td>
-                        <?php
-                        switch ($beneficiaire['etat']) {
-
-                            case 'En cours':
-                                echo '<span class="status-btn in-progress"><i class="fas fa-clock"></i> En cours</span>';
-                                break;
-                            case 'Checkin':
-                                echo '<span class="status-btn checked"><i class="fa-regular fa-right-to-bracket"></i>Arrivée</span>';
-                                break;
-                            case 'Valider':
-                                echo '<span class="status-btn confirmed"><i class="fa-solid fa-circle-check"></i>Confirmée</span>';
-                                break;
-                            case 'Checkout':
-                                echo '<span class="status-btn refused"><i class="fas fa-sign-out-alt"></i>Départ</span>';
-                                break;
-
-                            default:
-                                echo '<span class="status-btn passe"><i class="fas fa-question-circle"></i> ' . htmlspecialchars($beneficiaire['etat']) . '</span>';
-                        }
-                        ?>
-                    </td>
-                    <td>
-                        <div style="font-size: 12px;">
-                            <div><strong>Début:</strong> <?php echo date('d/m/Y', strtotime($beneficiaire['date_debut'])); ?></div>
-                            <div><strong>Fin:</strong> <?php echo date('d/m/Y', strtotime($beneficiaire['date_fin'])); ?></div>
-                        </div>
-                    </td>
-                    <td>
-                        <?php
-                        $joursRestants = calculerJoursRestants($beneficiaire['date_debut'], $beneficiaire['date_fin']);
-                        $dureeTotal = calculerDureeTotal($beneficiaire['date_debut'], $beneficiaire['date_fin']);
-                        $joursPasses = $dureeTotal - $joursRestants;
-
-                        // Calculate the percentage of days passed
-                        $pourcentage = $dureeTotal > 0 ? ($joursPasses / $dureeTotal) * 100 : 0;
-                        ?>
-                        <div class="progress-wrapper d-flex align-items-center" style="width: 200px;">
-                            <div class="progress bg-light me-2 flex-grow-1" style="height: 6px; border-radius: 3px;">
-                                <div class="progress-bar bg-primary" style="width: <?= round($pourcentage, 2) ?>%;"></div>
-                            </div>
-                            <div class="percent-text text-muted small"><?= $dureeTotal ?>J</div>
-                        </div>
-                    </td>
-
-                    <td><?php echo h($beneficiaire['note']); ?></td>
-                    <td class="actions">
-                        <?php echo $this->Html->link('Voir', array('controller' => 'beneficiaires', 'action' => 'view', $beneficiaire['id']), array('class' => 'btn-view')); ?>
-                        /
-
-                        <?php echo $this->Form->postLink('Supprimer', array('controller' => 'beneficiaires', 'action' => 'delete', $beneficiaire['id']), array('class' => 'btn-delete', 'confirm' => 'Êtes-vous sûr de vouloir supprimer ce bénéficiaire ?')); ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-			<?php if (empty($beneficiaires_actifs)): ?>
-				<?php echo $this->element('empty_table', array('colspan' => 8)); ?>
+<div class="ui-detail">
+	<div class="ui-detail__main">
+		<article class="stayhero" aria-label="Appartement">
+			<div class="stayhero__media<?php echo empty($images) ? ' stayhero__media--empty' : ''; ?>">
+				<?php if (!empty($images)): ?>
+					<a href="<?php echo h($this->File->storageUrl('appartements', $images[0])); ?>" data-viewer data-title="<?php echo h($a['nom']); ?>"><img src="<?php echo h($this->File->storageUrl('appartements', $images[0])); ?>" alt="" decoding="async"></a>
+				<?php else: ?>
+					<?php echo $this->Icon->svg('building-2'); ?>
+				<?php endif; ?>
+				<div class="stayhero__badges">
+					<span class="ui-tag <?php echo $free > 0 ? 'ui-tag--ok' : 'ui-tag--danger'; ?>"><?php echo $free > 0 ? $free . ' place' . ($free > 1 ? 's' : '') . ' libre' . ($free > 1 ? 's' : '') : 'Complet'; ?></span>
+					<span class="ui-tag ui-tag--ink"><?php echo $isWomen ? 'Femmes' : 'Hommes'; ?></span>
+				</div>
+				<div class="stayhero__title">
+					<h2><?php echo h($a['nom']); ?></h2>
+					<p><?php if ($city !== ''): ?><span><?php echo h($city); ?></span><?php endif; ?><?php if (!empty($a['adresse'])): ?><span>· <?php echo h($a['adresse']); ?></span><?php endif; ?></p>
+				</div>
+			</div>
+			<?php if (count($images) > 1): ?>
+				<div class="appt-thumbs">
+					<?php foreach (array_slice($images, 1, 6) as $i => $img): ?>
+						<a href="<?php echo h($this->File->storageUrl('appartements', $img)); ?>" data-viewer data-title="<?php echo h($a['nom'] . ' · photo ' . ($i + 2)); ?>"><img src="<?php echo h($this->File->storageUrl('appartements', $img)); ?>" alt="" loading="lazy"></a>
+					<?php endforeach; ?>
+				</div>
 			<?php endif; ?>
-        </tbody>
-    </table>
-</div>
+			<div class="occ occ--hero">
+				<div class="occ__head">
+					<span><b><?php echo $here; ?></b> / <?php echo $capa; ?> places occupées</span>
+					<span class="occ__rate"><?php echo $pct; ?> %</span>
+				</div>
+				<div class="occ__beds" aria-hidden="true">
+					<?php for ($i = 0; $i < min($capa, 16); $i++): ?><span class="bed<?php echo $i < $here ? ' is-taken' : ''; ?>"><?php echo $this->Icon->svg('bed-double', 'ui-ico--sm'); ?></span><?php endfor; ?>
+				</div>
+				<div class="occ__bar" role="img" aria-label="Occupation <?php echo $pct; ?> %"><span style="width: <?php echo $pct; ?>%"></span></div>
+			</div>
+		</article>
 
-
-
-
-<div class="col-md-12 mb-4 mt-5">
-    <span class="little-title">Historique des Affectations</span>
-    <div class="actions">
-    </div>
-</div>
-<div class="content-table">
-    <table class="table table-akdital">
-        <thead>
-            <tr>
-                <th>Site</th>
-                <th>Affecté par</th>
-                <th>Nom</th>
-                <th>Contact</th>
-                <th>État</th>
-                <th>Période</th>
-                <th>Durée</th>
-                <th>Note</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($beneficiaires_historique as $beneficiaire): ?>
-                <tr>
-                    <td><?php echo isset($sites[$beneficiaire['site_id']]) ? $sites[$beneficiaire['site_id']] : 'N/A'; ?></td>
-                    <td><?php echo isset($users[$beneficiaire['user_id']]) ? $users[$beneficiaire['user_id']] : 'N/A'; ?></td>
-                    <td><strong><?php echo h($beneficiaire['nom']); ?></strong></td>
-                    <td>
-                        <div style="font-size: 12px;">
-                            <div><?php echo h($beneficiaire['mail']); ?></div>
-                            <div><?php echo h($beneficiaire['telephone']); ?></div>
-                        </div>
-                    </td>
-
-                    <td>
-                        <?php
-                        switch ($beneficiaire['etat']) {
-
-                            case 'En cours':
-                                echo '<span class="status-btn in-progress"><i class="fas fa-clock"></i> En cours</span>';
-                                break;
-                            case 'Checkin':
-                                echo '<span class="status-btn checked"><i class="fa-regular fa-right-to-bracket"></i>Arrivée</span>';
-                                break;
-                            case 'Valider':
-                                echo '<span class="status-btn confirmed"><i class="fa-solid fa-circle-check"></i> Confirmée</span>';
-                                break;
-                            case 'Checkout':
-                                echo '<span class="status-btn refused"><i class="fas fa-sign-out-alt"></i>Départ</span>';
-                                break;
-
-                            default:
-                                echo '<span class="status-btn passe"><i class="fas fa-question-circle"></i> ' . htmlspecialchars($beneficiaire['etat']) . '</span>';
-                        }
-                        ?>
-                    </td>
-                    <td>
-                        <div style="font-size: 12px;">
-                            <div><?php echo date('d/m/Y', strtotime($beneficiaire['date_debut'])); ?></div>
-                            <div><?php echo date('d/m/Y', strtotime($beneficiaire['date_fin'])); ?></div>
-                        </div>
-                    </td>
-                    <td>
-                        <div class="metric-box">
-                            <strong><?php echo calculerDureeTotal($beneficiaire['date_debut'], $beneficiaire['date_fin']); ?></strong> jours
-                        </div>
-                    </td>
-                    <td><?php echo h($beneficiaire['note']); ?></td>
-                    <td class="actions">
-                        <?php echo $this->Html->link('Voir', array('controller' => 'beneficiaires','action' => 'view', $beneficiaire['id']), array('class' => 'btn-view')); ?>
-                        /<?php echo $this->Html->link('Modifier', array('controller' => 'beneficiaires','action' => 'edit', $beneficiaire['id']), array('class' => 'btn-edit')); ?>
-                        /<?php echo $this->Form->postLink('Supprimer', array('controller' => 'beneficiaires','action' => 'delete', $beneficiaire['id']), array('class' => 'btn-delete', 'confirm' => 'Êtes-vous sûr de vouloir supprimer ce bénéficiaire ?')); ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-			<?php if (empty($beneficiaires_historique)): ?>
-				<?php echo $this->element('empty_table', array('colspan' => 9)); ?>
+		<section class="ui-module" aria-labelledby="m-active">
+			<div class="ui-module__head">
+				<h2 class="ui-module__tab" id="m-active"><span class="ui-module__count<?php echo empty($active) ? ' ui-module__count--quiet' : ''; ?>"><?php echo count($active); ?></span>Occupants et arrivées prévues</h2>
+				<?php echo $this->Html->link('Affecter ' . $this->Icon->svg('chevron-right', 'ui-ico--sm'), array('controller' => 'beneficiaires', 'action' => 'add'), array('class' => 'ui-module__more', 'escape' => false)); ?>
+			</div>
+			<?php if (!empty($active)): ?>
+				<ul class="occupants"><?php foreach ($active as $b) { echo $person($b); } ?></ul>
+			<?php else: ?>
+				<p class="ui-empty-line"><?php echo $this->Icon->svg('bed-double', 'ui-ico--sm'); ?> Personne n’occupe ce logement pour le moment.
+					<?php echo $this->Html->link('Affecter un collaborateur', array('controller' => 'beneficiaires', 'action' => 'add')); ?></p>
 			<?php endif; ?>
-        </tbody>
-    </table>
+		</section>
+
+		<section class="ui-module" aria-labelledby="m-history">
+			<div class="ui-module__head">
+				<h2 class="ui-module__tab" id="m-history"><span class="ui-module__count ui-module__count--quiet"><?php echo count($history); ?></span>Historique</h2>
+			</div>
+			<?php if (!empty($history)): ?>
+				<ul class="occupants occupants--compact"><?php foreach ($history as $b) { echo $person($b, true); } ?></ul>
+			<?php else: ?>
+				<p class="ui-empty-line"><?php echo $this->Icon->svg('history', 'ui-ico--sm'); ?> Aucun séjour terminé pour l’instant.</p>
+			<?php endif; ?>
+		</section>
+	</div>
+
+	<aside class="ui-detail__aside">
+		<section class="ui-module" aria-labelledby="m-info">
+			<div class="ui-module__head"><h2 class="ui-module__tab" id="m-info"><span class="ui-module__count"><?php echo $this->Icon->svg('info'); ?></span>Informations</h2></div>
+			<dl class="ui-dl">
+				<div><dt>Ville</dt><dd><?php echo h($city ?: '—'); ?></dd></div>
+				<div><dt>Adresse</dt><dd><?php echo h($a['adresse'] ?: '—'); ?></dd></div>
+				<div><dt>Réservé aux</dt><dd><?php echo $isWomen ? 'Femmes' : 'Hommes'; ?></dd></div>
+				<div><dt>Capacité</dt><dd><?php echo $capa; ?> place<?php echo $capa > 1 ? 's' : ''; ?></dd></div>
+				<div><dt>Séjours</dt><dd><?php echo count($active) + count($history); ?> au total</dd></div>
+				<?php if (!empty($a['created'])): ?><div><dt>Ajouté le</dt><dd><?php echo $this->Ui->date($a['created'], true); ?></dd></div><?php endif; ?>
+			</dl>
+		</section>
+	</aside>
 </div>

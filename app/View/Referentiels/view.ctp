@@ -1,124 +1,52 @@
-<div class="referentiels view">
-	<div class="page-header">
-		<h1 class="title-page">Referentiels</h1>
-		<span class="slogan"></span>
+<?php
+/** Prix de référence (Admin). Data: ReferentielsController::view() ($referentiel). ALD vs Arval side by side. */
+$r = $referentiel['Referentiel'];
+$best = $this->Fleet->bestOffer($r);
+$this->assign('title', $this->Fleet->title($r['modele']) ?: 'Prix de référence');
+$this->set('pageSubtitle', trim(implode(' · ', array_filter(array($r['categorie'], mb_strtolower((string)$r['duree'], 'UTF-8'), mb_strtolower((string)$r['kilometrage'], 'UTF-8'))))));
+$this->assign('pageActions',
+	$this->Html->link($this->Icon->svg('pencil') . ' Modifier', array('action' => 'edit', $r['id']), array('class' => 'ui-btn ui-btn--primary', 'escape' => false))
+	. $this->Form->postLink($this->Icon->svg('trash-2') . ' Supprimer', array('action' => 'delete', $r['id']), array('class' => 'ui-btn ui-btn--danger-ghost', 'escape' => false, 'confirm' => 'Supprimer ce prix de référence ? Cette action est définitive.'))
+);
+$offer = function ($key, $name) use ($r, $best) {
+	$ttc = (float)$r['loyer_ttc_' . $key];
+	ob_start(); ?>
+	<div class="price-cmp__col<?php echo $best === $key ? ' is-best' : ''; ?>">
+		<h3><?php echo $name; ?><?php if ($best === $key): ?><span class="ui-tag ui-tag--ok">Moins cher</span><?php endif; ?></h3>
+		<?php if ($ttc > 0): ?>
+			<div class="price-cmp__big"><?php echo $this->Fleet->money($ttc); ?> <small>TTC / mois</small></div>
+		<?php else: ?>
+			<div class="price-cmp__big"><small>Pas d’offre</small></div>
+		<?php endif; ?>
+		<dl>
+			<div><dt>Loyer HT</dt><dd><?php echo (float)$r['loyer_ht_' . $key] > 0 ? $this->Fleet->money($r['loyer_ht_' . $key]) : '—'; ?></dd></div>
+			<div><dt>Km suppl. HT</dt><dd><?php echo (float)$r['km_supp_ht_' . $key] > 0 ? $this->Fleet->money($r['km_supp_ht_' . $key]) : '—'; ?></dd></div>
+			<div><dt>Pneus inclus</dt><dd><?php echo (int)$r['nb_pneus_' . $key] > 0 ? (int)$r['nb_pneus_' . $key] : '—'; ?></dd></div>
+			<div><dt>Véhicule de remplacement</dt><dd><?php echo h(preg_replace('/\s+/', ' ', (string)$r['cat_remplacement_' . $key]) ?: '—'); ?></dd></div>
+		</dl>
 	</div>
-	<div class="col-md-12 little-title-section">
-		<span class="little-title">Referentiel</span>
-		<div class="actions">
-		</div>
+	<?php return ob_get_clean();
+};
+?>
+<?php echo $this->Html->link($this->Icon->svg('arrow-left') . ' Retour au référentiel', array('action' => 'index'), array('class' => 'ui-back', 'escape' => false)); ?>
+<div class="ui-detail">
+	<div class="ui-detail__main">
+		<section class="ui-module" aria-labelledby="m-cmp">
+			<div class="ui-module__head"><h2 class="ui-module__tab" id="m-cmp"><span class="ui-module__count"><?php echo $this->Icon->svg('arrow-left-right'); ?></span>Offres des loueurs</h2></div>
+			<div class="price-cmp"><?php echo $offer('ald', 'ALD'); ?><?php echo $offer('arval', 'Arval'); ?></div>
+		</section>
 	</div>
-
-
-	<div class="card view-card">
-		<div class="card-body">
-			<div class="col-12">
-				<div class="row row-gap-3">
-					<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Modele'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['modele']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Duree'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['duree']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Kilometrage'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['kilometrage']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Loyer Ht Ald'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['loyer_ht_ald']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Loyer Ttc Ald'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['loyer_ttc_ald']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Km Supp Ht Ald'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['km_supp_ht_ald']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Nb Pneus Ald'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['nb_pneus_ald']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Cat Remplacement Ald'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['cat_remplacement_ald']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Loyer Ht Arval'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['loyer_ht_arval']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Loyer Ttc Arval'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['loyer_ttc_arval']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Km Supp Ht Arval'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['km_supp_ht_arval']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Nb Pneus Arval'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['nb_pneus_arval']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Cat Remplacement Arval'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['cat_remplacement_arval']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Moyenne Offres Ttc'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['moyenne_offres_ttc']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Valeur Actuelle Moy Ttc'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['valeur_actuelle_moy_ttc']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Augmentation Pourcent'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['augmentation_pourcent']); ?></span>
-	</div>
-</div>
-<div class="col-md-3">
-	<div class="info">
-		<label><?php echo __('Categorie'); ?></label>
-		<span><?php echo h($referentiel['Referentiel']['categorie']); ?></span>
-	</div>
-</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
+	<aside class="ui-detail__aside">
+		<section class="ui-module" aria-labelledby="m-info">
+			<div class="ui-module__head"><h2 class="ui-module__tab" id="m-info"><span class="ui-module__count"><?php echo $this->Icon->svg('info'); ?></span>Formule</h2></div>
+			<dl class="ui-dl">
+				<div><dt>Catégorie</dt><dd><?php echo h($r['categorie'] ?: '—'); ?></dd></div>
+				<div><dt>Durée</dt><dd><?php echo h(mb_strtolower((string)$r['duree'], 'UTF-8') ?: '—'); ?></dd></div>
+				<div><dt>Kilométrage</dt><dd><?php echo h(mb_strtolower((string)$r['kilometrage'], 'UTF-8') ?: '—'); ?></dd></div>
+				<div><dt>Moyenne des offres</dt><dd><?php echo (float)$r['moyenne_offres_ttc'] > 0 ? $this->Fleet->money($r['moyenne_offres_ttc']) . ' TTC' : '—'; ?></dd></div>
+				<div><dt>Valeur actuelle moy.</dt><dd><?php echo (float)$r['valeur_actuelle_moy_ttc'] > 0 ? $this->Fleet->money($r['valeur_actuelle_moy_ttc']) . ' TTC' : '—'; ?></dd></div>
+				<div><dt>Augmentation</dt><dd><?php echo $this->Fleet->percent($r['augmentation_pourcent']); ?></dd></div>
+			</dl>
+		</section>
+	</aside>
 </div>

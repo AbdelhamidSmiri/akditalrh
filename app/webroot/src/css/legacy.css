@@ -1,0 +1,257 @@
+/* Legacy bridge: every view not yet rewritten (Bootstrap + akdital_style markup) is restyled here
+   into the MGR design system. mgr.js adds the phone card layout to old tables (data-label) and
+   turns "Voir / Modifier / Supprimer" text links into buttons. Delete blocks as views migrate. */
+
+.app #content { font-family: var(--font-ui); color: var(--ink); }
+.app #content [class*="poppins-"] { font-family: var(--font-ui) !important; }
+.app #content .title-page { display: none; }
+.app #content .little-title { display: block; margin: 0 0 10px; font: 600 var(--fs-18)/1.3 var(--font-head) !important; color: var(--ink) !important; }
+.app #content .little-title-section { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: var(--s-6) 0 10px !important; padding: 0 !important; }
+.app #content .little-title-section:first-child { margin-top: 0 !important; }
+.app #content .slogan { color: var(--ink-3); font-size: var(--fs-14); }
+.app #content p { line-height: 1.55; }
+
+/* Wrappers: align old containers and stray columns with the page edges */
+.app #content > .container-fluid, .app #content > .container { padding-left: 0; padding-right: 0; max-width: none; }
+.app #content > [class*="col-"], .app #content > .row > .col-md-5:only-child { padding-left: 0; padding-right: 0; }
+.app #content > .page-header, .app #content .header-section { display: none; }
+.app #content .index:empty, .app #content .view:empty { display: none; }
+
+/* ---------- Search bar ---------- */
+.app #content .search-section { margin-bottom: var(--s-3); }
+.app #content .search-section .input-group {
+  max-width: 520px; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 6px; margin: 0 !important;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.app #content .search-section .input-group-text { background: none; border: 0; padding: 0 4px 0 8px; color: var(--ink-3); }
+.app #content .search-section .form-control {
+  border: 0 !important; box-shadow: none !important; background: transparent; min-height: 36px; padding: 0 4px; margin: 0;
+  font: 400 var(--fs-14)/1 var(--font-ui); letter-spacing: normal; color: var(--ink);
+}
+.app #content .search-section .btn { border-radius: 8px !important; height: 36px; padding: 0 14px; }
+.app #content .filter-section:empty { display: none; }
+
+/* ---------- Tables ---------- */
+.app .content-table { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; margin-bottom: var(--s-4); }
+.app .content-table-wrapper { max-height: none !important; }
+.app .table-akdital, .app #content .table { margin: 0; color: var(--ink); border-color: var(--line); font-size: var(--fs-14); }
+.app .table-akdital thead tr, .app .table-akdital thead th { background: var(--surface-2) !important; }
+.app .table-akdital thead th {
+  color: var(--ink-3) !important; font: 600 var(--fs-12)/1.2 var(--font-ui) !important; text-transform: none !important; letter-spacing: normal !important;
+  border-bottom: 1px solid var(--line) !important; padding: 12px 14px !important; white-space: nowrap;
+}
+.app .table-akdital tbody td { padding: 11px 14px !important; border-bottom: 1px solid var(--line) !important; vertical-align: middle; font-variant-numeric: tabular-nums; color: var(--ink); font-size: var(--fs-14) !important; }
+.app .table-akdital tbody tr:last-child td { border-bottom: 0 !important; }
+.app .table-akdital tbody tr:hover td { background: var(--surface-2); }
+.app .table-akdital td:first-child { font-weight: 600; }
+.app .table-akdital td.actions, .app .table-akdital th.actions { text-align: right; white-space: nowrap; }
+.app .table-akdital td.actions a:not(.ui-act) { font-weight: 600; color: var(--accent-ink); text-decoration: none; }
+.app .table-akdital td.actions .ui-act { margin-left: 4px; }
+.app .table-akdital .empty-table-msg, .app .table-akdital td[colspan] { text-align: center; color: var(--ink-3); padding: 28px 14px !important; font-weight: 400; }
+
+/* ---------- Detail pages (view-card / info) ---------- */
+.app #content .card, .app #content .view-card {
+  background: var(--surface); border: 1px solid var(--line) !important; border-radius: 14px !important; box-shadow: none !important; margin-bottom: var(--s-4);
+}
+.app #content .view-card .card-body { padding: 4px 20px !important; }
+.app #content .view-card .row.row-gap-3 { row-gap: 0 !important; }
+.app #content .info { display: flex; flex-direction: column; gap: 3px; padding: 14px 0; border-bottom: 1px solid var(--line); height: 100%; }
+.app #content .info label { margin: 0; font: 500 var(--fs-12)/1.3 var(--font-ui) !important; color: var(--ink-3) !important; text-transform: none !important; letter-spacing: normal !important; }
+.app #content .info span, .app #content .info > div { font: 500 var(--fs-15)/1.45 var(--font-ui) !important; color: var(--ink) !important; overflow-wrap: anywhere; }
+.app #content .info a { font-weight: 600; color: var(--accent-ink); }
+
+/* ---------- Forms (Cake div.input) ---------- */
+.app #content .form > form, .app #content form.modal-form { margin: 0; }
+.app #content .form > form > .row, .app #content .form > .row {
+  margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px;
+}
+.app #content .form .row > .col:empty { display: none; }
+.app #content .form .col-8, .app #content .form .col-md-8, .app #content .form .col-md-10 { flex: 1 1 auto; width: 100%; max-width: 860px; padding: var(--s-4) var(--s-4) 0; }
+.app #content div.input { margin-bottom: var(--s-4); }
+.app #content div.input > label, .app #content .input-file > label, .app #content .form label:not(.control):not(.form-check-label) {
+  display: block; margin-bottom: 6px; font: 600 var(--fs-13)/1.3 var(--font-ui) !important; color: var(--ink-2) !important;
+}
+.app #content input[type="text"]:not(.ui-field *):not(.ui-search *):not(.auth *), .app #content input[type="email"]:not(.ui-field *):not(.ui-search *):not(.auth *), .app #content input[type="tel"]:not(.ui-field *):not(.ui-search *):not(.auth *), .app #content input[type="number"]:not(.ui-field *):not(.ui-search *):not(.auth *),
+.app #content input[type="password"]:not(.ui-field *):not(.ui-search *):not(.auth *), .app #content input[type="date"]:not(.ui-field *):not(.ui-search *):not(.auth *), .app #content input[type="datetime-local"]:not(.ui-field *):not(.ui-search *):not(.auth *), .app #content input[type="time"]:not(.ui-field *):not(.ui-search *):not(.auth *),
+.app #content select:not(.ui-field *):not(.ui-search *):not(.auth *), .app #content textarea:not(.ui-field *):not(.ui-search *):not(.auth *) {
+  width: 100%; min-height: 44px; padding: 0 12px; margin: 0; border: 1px solid var(--line-strong) !important; border-radius: 10px !important;
+  background-color: var(--surface); color: var(--ink) !important; font: 400 var(--fs-15)/1.3 var(--font-ui) !important; letter-spacing: normal !important;
+  position: static; z-index: auto; box-shadow: none; transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+.app #content textarea:not(.ui-field *):not(.ui-search *):not(.auth *) { min-height: 104px; padding: 10px 12px; line-height: 1.5 !important; resize: vertical; }
+.app #content select:not(.ui-field *):not(.ui-search *):not(.auth *) { padding-right: 36px; appearance: none; -webkit-appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235F677C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; }
+.app #content select[multiple] { background-image: none; padding: 8px; min-height: 120px; }
+.app #content .search-section input[type="text"]:not(.ui-field *):not(.ui-search *):not(.auth *) { border: 0 !important; box-shadow: none !important; min-height: 36px; }
+.app #content input:not(.ui-field *):not(.ui-search *):not(.auth *):hover, .app #content select:not(.ui-field *):not(.ui-search *):not(.auth *):hover, .app #content textarea:not(.ui-field *):not(.ui-search *):not(.auth *):hover { border-color: var(--ink-3) !important; }
+.app #content input:not(.ui-field *):not(.ui-search *):not(.auth *):focus, .app #content select:not(.ui-field *):not(.ui-search *):not(.auth *):focus, .app #content textarea:not(.ui-field *):not(.ui-search *):not(.auth *):focus {
+  outline: none; border-color: var(--accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent) !important;
+}
+.app #content input:not(.ui-field *):not(.ui-search *):not(.auth *)::placeholder, .app #content textarea:not(.ui-field *):not(.ui-search *):not(.auth *)::placeholder { color: var(--ink-3); opacity: 1; }
+.app #content .message, .app #content .description-text { margin: 6px 0 0 !important; font-size: var(--fs-12) !important; color: var(--ink-3) !important; }
+.app #content .message-error { margin: 6px 0 0; font-size: var(--fs-12); font-weight: 500; color: var(--danger) !important; }
+.app #content .error-message { margin-top: 6px; font-size: var(--fs-12); font-weight: 500; color: var(--danger); }
+.app #content div.input.error input, .app #content div.input.error select, .app #content div.input.error textarea { border-color: var(--danger) !important; }
+.app #content .form-check-input:checked { background-color: var(--accent-fill); border-color: var(--accent-fill); }
+
+/* file upload areas */
+.app #content .file-upload-area {
+  border: 1.5px dashed var(--line-strong) !important; border-radius: 12px !important; background: var(--surface-2) !important; padding: 18px !important;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.app #content .file-upload-area:hover, .app #content .file-upload-area.dragover { border-color: var(--accent) !important; background: var(--accent-soft) !important; }
+.app #content .upload-text { font: 600 var(--fs-14)/1.3 var(--font-ui) !important; color: var(--ink) !important; }
+.app #content .upload-subtext { font-size: var(--fs-12) !important; color: var(--ink-3) !important; }
+
+/* submit row */
+.app #content .submit-section, .app #content .btns-step {
+  display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin: var(--s-2) calc(-1 * var(--s-4)) 0; padding: var(--s-3) var(--s-4);
+  border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 14px 14px;
+}
+
+/* ---------- Buttons ---------- */
+.app #content .btn { font-family: var(--font-ui); font-weight: 600; letter-spacing: normal; }
+.app #content .btn-submit, .app #content .btn-primary-rounded, .app #content .btn-primary-rounded2, .app #content .btn-success-rounded, .app #content .btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px !important; width: auto !important;
+  border-radius: 10px !important; border: 0 !important; background: var(--accent-fill) !important; color: #fff !important;
+  font: 600 var(--fs-14)/1 var(--font-ui) !important; box-shadow: none !important; transition: background var(--t-fast), transform var(--t-fast) var(--ease-out);
+}
+.app #content .btn-submit:hover, .app #content .btn-primary-rounded:hover, .app #content .btn-primary-rounded2:hover, .app #content .btn-success-rounded:hover, .app #content .btn-primary:hover {
+  background: var(--accent-fill-hover) !important; color: #fff !important;
+}
+.app #content .btn-secondary-rounded, .app #content .btn-secondary, .app #content .btn-outline-secondary, .app #content .btn-light {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 16px !important;
+  border-radius: 10px !important; border: 1px solid var(--line-strong) !important; background: var(--surface) !important; color: var(--ink) !important;
+  font: 600 var(--fs-14)/1 var(--font-ui) !important; box-shadow: none !important;
+}
+.app #content .btn-secondary-rounded:hover, .app #content .btn-secondary:hover, .app #content .btn-outline-secondary:hover { background: var(--surface-2) !important; }
+.app #content .btn-danger { border-radius: 10px !important; background: var(--danger) !important; border-color: var(--danger) !important; }
+.app #content .btn-link { color: var(--ink-3) !important; text-decoration: none; font-weight: 600; }
+.app #content .btn:active { transform: scale(.97); }
+.app #content .rounded_icon { display: none; }
+
+/* ---------- Legacy status pills (views not using StatusHelper) ---------- */
+.app .status-btn {
+  display: inline-flex !important; align-items: center; gap: 5px; height: 24px; padding: 0 8px !important; border-radius: 6px !important;
+  font: 600 var(--fs-12)/1 var(--font-ui) !important; width: auto !important;
+}
+.app .status-btn.confirmed, .app .status-btn.checked { background: var(--ok-soft) !important; color: var(--ok) !important; }
+.app .status-btn.in-progress { background: var(--warn-soft) !important; color: var(--warn) !important; }
+.app .status-btn.refused { background: var(--danger-soft) !important; color: var(--danger) !important; }
+.app .status-btn.passe, .app .status-btn.other { background: var(--muted-soft) !important; color: var(--ink-3) !important; }
+.app #content .badge { border-radius: 6px; font-weight: 600; font-family: var(--font-ui); }
+
+/* ---------- Bootstrap modals ---------- */
+.modal-content { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); font-family: var(--font-ui); }
+.modal-header, .modal-footer { border-color: var(--line); }
+.modal-title { font: 600 var(--fs-18)/1.3 var(--font-head); }
+
+/* ---------- Phone: tables become cards (data-label set by mgr.js) ---------- */
+@media (max-width: 991.98px) {
+  .app #content > :not(.dash):not(.ui-module):not(.ui-pagehead):not(.ui-list):not(.ui-flow):not(.ui-detail):not(.ui-back) { margin-left: var(--s-4); margin-right: var(--s-4); }
+  .app #content input, .app #content select:not(.ui-field *):not(.ui-search *):not(.auth *), .app #content textarea:not(.ui-field *):not(.ui-search *):not(.auth *) { font-size: 16px !important; }
+  .app #content .form .col-8, .app #content .form .col-md-8 { padding: var(--s-3) var(--s-3) 0; }
+  .app #content .search-section .input-group { max-width: none; }
+  .app #content .search-section .btn { display: none; }
+  .app #content .view-card .card-body { padding: 2px 16px !important; }
+
+  .app .content-table { background: none; border: 0; border-radius: 0; overflow: visible; }
+  .app .table-akdital.is-cards, .app .table-akdital.is-cards tbody { display: block; }
+  .app .table-akdital.is-cards thead { display: none; }
+  .app .table-akdital.is-cards tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; padding: 14px 16px; margin-bottom: 10px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .app .table-akdital.is-cards tbody tr:hover td { background: none; }
+  .app .table-akdital.is-cards tbody td { display: block; padding: 0 !important; border: 0 !important; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-14) !important; }
+  .app .table-akdital.is-cards tbody td::before {
+    content: attr(data-label); display: block; margin-bottom: 2px; font: 500 var(--fs-12)/1.3 var(--font-ui); color: var(--ink-3);
+  }
+  .app .table-akdital.is-cards tbody td:first-child { grid-column: 1 / -1; font: 600 var(--fs-16)/1.3 var(--font-head); }
+  .app .table-akdital.is-cards tbody td:first-child::before { display: none; }
+  .app .table-akdital.is-cards tbody td[data-label=""]::before { display: none; }
+  .app .table-akdital.is-cards tbody td:empty { display: none; }
+  .app .table-akdital.is-cards tbody td.actions { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: stretch; padding-top: 10px !important; border-top: 1px solid var(--line) !important; text-align: left; }
+  .app .table-akdital.is-cards tbody td.actions::before { display: none; }
+  .app .table-akdital.is-cards tbody td.actions .ui-act { flex: 1; height: 40px; margin: 0; justify-content: center; }
+  .app .table-akdital.is-cards tbody td[colspan] { grid-column: 1 / -1; text-align: center; }
+  .app .table-akdital.is-cards tbody td[colspan]::before { display: none; }
+
+  .app #content .submit-section, .app #content .btns-step { position: sticky; bottom: calc(var(--tab-h) + var(--safe-b)); z-index: 5; border-radius: 0 0 14px 14px; }
+  .app #content .submit-section .btn-submit { flex: 1; }
+}
+
+/* Undo the legacy floating labels (labels inside inputs, hidden select labels) */
+.app #content div.input > label, .app #content .text label, .app #content .password label, .app #content .tel label, .app #content .select label {
+  position: static !important; display: block !important; top: auto !important; left: auto !important; width: auto !important;
+  transition: none !important; letter-spacing: normal !important; font-size: var(--fs-13) !important;
+}
+.app #content .submit-section, .app #content .btns-step { height: auto !important; align-items: center; }
+
+/* Keep legacy table actions reachable on desktop */
+@media (min-width: 992px) {
+  .app .table-akdital td.actions, .app .table-akdital th.actions {
+    position: sticky; right: 0; z-index: 1; background: var(--surface); box-shadow: inset 1px 0 0 var(--line);
+  }
+  .app .table-akdital thead th.actions { background: var(--surface-2) !important; z-index: 2; }
+  .app .table-akdital tbody tr:hover td.actions { background: var(--surface-2); }
+}
+
+@media (max-width: 991.98px) {
+  /* phone cards keep the key fields; the full record is one tap away on "Voir" */
+  .app .table-akdital.is-cards tbody td:nth-child(n+8):not(.actions) { display: none; }
+  .app .table-akdital.is-cards tbody td { word-break: break-word; }
+}
+
+/* ---------- Legacy forms v2: a real form card, two columns on desktop ---------- */
+.app #content .form > form > .row, .app #content .form > .row {
+  max-width: 1000px; padding: 0; overflow: hidden; box-shadow: 0 1px 2px rgba(17, 26, 51, .04);
+}
+.app #content .form .col-8, .app #content .form .col-md-8, .app #content .form .col-md-10 { max-width: none; padding: 0; }
+.app #content .form .col-8 > .row, .app #content .form .col-md-8 > .row, .app #content .form .col-md-10 > .row {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 4px; margin: 0; padding: 24px 24px 8px;
+}
+.app #content .form .col-8 > .row > *, .app #content .form .col-md-8 > .row > *, .app #content .form .col-md-10 > .row > * {
+  width: auto; max-width: none; padding: 0; margin: 0; min-width: 0;
+}
+/* long fields take the whole row */
+.app #content .form .row > :has(textarea), .app #content .form .row > :has(.file-upload-wrapper), .app #content .form .row > :has(select[multiple]),
+.app #content .form .row > :has(.input.checkbox), .app #content .form .row > .submit-section, .app #content .form .row > :has(.submit-section),
+.app #content .form .row > .row, .app #content .form .row > :has(fieldset), .app #content .form .row > :has(table) { grid-column: 1 / -1; }
+.app #content .form :is(.col-8, .col-md-8, .col-md-10) > .row > :has(input[type="hidden"]):not(:has(input:not([type="hidden"]), select, textarea, button, a, img, .file-upload-wrapper)) { display: none; }
+.app #content .form .page-header { display: none; }
+.app #content .form .row > .submit-section, .app #content .form .row > :has(.submit-section) { margin: 12px -24px 0; }
+.app #content .form .submit-section { margin: 0; padding: 14px 24px; border-radius: 0; justify-content: flex-end; }
+.app #content .form .submit-section .btn-link { margin-right: auto; }
+
+/* required marker (Cake adds .required from the model's validation) */
+.app #content div.input.required > label::after { content: " *"; color: var(--danger); font-weight: 600; }
+
+/* checkboxes as tappable cards */
+.app #content div.input.checkbox {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
+}
+.app #content div.input.checkbox input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent-fill); flex: none; }
+.app #content div.input.checkbox > label { margin: 0 !important; font-weight: 500 !important; color: var(--ink) !important; }
+
+/* native date pickers */
+.app #content input[type="date"], .app #content input[type="datetime-local"], .app #content input[type="time"] { cursor: pointer; }
+.app #content input[type="date"]::-webkit-calendar-picker-indicator,
+.app #content input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.app #content input[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; padding: 4px; border-radius: 6px; }
+.app #content input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background: var(--accent-soft); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .app #content input::-webkit-calendar-picker-indicator { filter: invert(.85); } }
+:root[data-theme="dark"] .app #content input::-webkit-calendar-picker-indicator { filter: invert(.85); }
+
+/* views that are a single centred column (row > col + col-8 + col) align left like the rest */
+.app #content .row > .col-8:only-of-type { margin: 0; }
+
+@media (max-width: 991.98px) {
+  .app #content .form .col-8 > .row, .app #content .form .col-md-8 > .row, .app #content .form .col-md-10 > .row { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 4px; }
+  .app #content .form .row > .submit-section, .app #content .form .row > :has(.submit-section) { margin: 12px -16px 0; }
+  .app #content .form .submit-section { padding: 12px 16px calc(12px + var(--safe-b)); }
+}
+.app #content .form :is(.col-8, .col-md-8, .col-md-10) { margin: 0 !important; width: 100% !important; flex: 1 1 100% !important; max-width: 100% !important; }
+.app #content .form :is(.col-8, .col-md-8, .col-md-10) > .row > .submit-section { padding: 14px 24px !important; }
+@media (max-width: 991.98px) { .app #content .form :is(.col-8, .col-md-8, .col-md-10) > .row > .submit-section { padding: 12px 16px calc(12px + var(--safe-b)) !important; } }

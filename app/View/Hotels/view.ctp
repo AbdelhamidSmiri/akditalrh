@@ -1,869 +1,356 @@
-<!-- CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<?php
+/**
+ * Hôtel conventionné (Admin). Data: HotelsController::view() ($hotel with Ville, Chambre[] each with Hotelprice[]).
+ * Rooms and their price periods are managed in three sheets that post exactly what the old modals posted:
+ *   - new room        -> hotels/view/{id}       data[Chambre][hotel_id|nom|type|images] + data[Chambre][prices][i][date_debut|date_fin|prix]
+ *   - room prices     -> hotelprices/edit/{id}  data[Chambre][delete_ids] + data[Chambre][prices][i][id|chambre_id|date_debut|date_fin|prix]
+ *   - room details    -> chambres/edit/{id}     data[Chambre][id|nom|type|images]
+ * Room photos are a single file (Chambre.images holds one name; the old multi-file input was never stored).
+ * No flatpickr / Bootstrap modal / CDN: native date inputs and the app's <dialog> sheets.
+ */
+$x = $hotel['Hotel'];
+$hid = $x['id'];
+$city = mb_convert_case(trim((string)($hotel['Ville']['ville'] ?? '')), MB_CASE_TITLE, 'UTF-8');
+$stars = max(0, min(5, (int)$x['etoile']));
+$photos = array_values(array_filter(array_map('trim', explode(',', (string)$x['images']))));
+$emails = array_values(array_filter(array_map('trim', explode(';', (string)$x['mail']))));
+$rooms = (array)($hotel['Chambre'] ?? array());
+$today = date('Y-m-d');
+$alert = $this->Icon->svg('circle-alert');
 
-<!-- JS -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+$this->assign('title', $x['hotel']);
+$this->set('pageSubtitle', trim(implode(' · ', array_filter(array($city, $stars ? $stars . ' étoile' . ($stars > 1 ? 's' : '') : '', count($rooms) . ' chambre' . (count($rooms) > 1 ? 's' : ''))))));
+$this->assign('pageActions',
+	'<button type="button" class="ui-btn ui-btn--primary" data-sheet-open="sheet-room-new">' . $this->Icon->svg('plus') . ' Nouvelle chambre</button>'
+	. $this->Html->link($this->Icon->svg('pencil') . ' Modifier l’hôtel', array('action' => 'edit', $hid), array('class' => 'ui-btn ui-btn--secondary', 'escape' => false))
+);
 
-<!-- French Locale -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/fr.js"></script>
-
-<style>
-	.step1,
-	.step2 {
-		display: none;
+// price periods: sorted, with the current one and the next one
+$periods = function ($room) use ($today) {
+	$p = (array)($room['Hotelprice'] ?? array());
+	usort($p, function ($a, $b) { return strcmp((string)$a['date_debut'], (string)$b['date_debut']); });
+	$cur = null;
+	$next = null;
+	foreach ($p as $r) {
+		if ($r['date_debut'] <= $today && $r['date_fin'] >= $today && $cur === null) {
+			$cur = $r;
+		} elseif ($r['date_debut'] > $today && $next === null) {
+			$next = $r;
+		}
 	}
+	return array($p, $cur, $next);
+};
+$price = function ($v) { return is_numeric(str_replace(array(' ', ','), array('', '.'), (string)$v)) ? $this->Fleet->money(str_replace(array(' ', ','), array('', '.'), (string)$v)) : h($v); };
+?>
+<?php echo $this->Html->link($this->Icon->svg('arrow-left') . ' Retour aux hôtels', array('action' => 'index'), array('class' => 'ui-back', 'escape' => false)); ?>
 
-	.step3 {
-		display: block;
-	}
-
-	.step1.active,
-	.step2.active {
-		display: block;
-	}
-
-
-	/* style card chambres */
-	.card-header {
-		display: flex;
-		flex-direction: row;
-		justify-content: space-between;
-		align-items: center;
-		background: transparent;
-		padding: 24px 14px;
-	}
-
-	.card-title {
-		font-size: 16px;
-		margin: 0;
-		font-weight: 700;
-	}
-
-	.prices {
-		display: flex;
-		flex-direction: row;
-		justify-content: space-between;
-		align-items: center;
-	}
-
-	.price_card .card-body {
-		padding: 27px 12px;
-
-	}
-
-	.price_card .card-body td {
-		font-size: 12px;
-
-	}
-
-	.price_card .card-body .fin,
-	.price_card .card-body .debut {
-		font-weight: 700;
-
-	}
-
-	.badge {
-		display: inline-flex;
-		align-items: center;
-		font-size: 12px;
-	}
-
-	.badge-light-danger {
-		background-color: #ffeef3 !important;
-		color: #f8285a;
-	}
-
-	.badge-light-success {
-		background-color: #dfffea;
-		color: #17c653;
-	}
-
-	.price_card .table> :not(caption)>*>* {
-		padding: 12px 4px;
-		text-align: center;
-	}
-
-	.mails {
-		font-size: 14px !important;
-	}
-
-	.price_card .alert {
-		padding: 12px 1rem;
-		margin-bottom: 0px;
-	}
-
-	.div_card-title {
-		width: 70%;
-	}
-
-	.arrow_icon {
-		background: #d0d9ff;
-		border-radius: 25px;
-		padding: 1px 5px;
-	}
-</style>
-
-
-<!-- Modal -->
-<div class="modal fade" id="chambremodal" tabindex="-1" aria-labelledby="chambremodalLabel" aria-hidden="true">
-	<div class="modal-dialog modal-dialog-centered modal-lg">
-		<div class="modal-content">
-			<?php echo $this->Form->create('Chambre', ["type" => "file"]); ?>
-			<div class="modal-header">
-				<h1 class="modal-title fs-5" id="chambremodalLabel">Ajouter une nouvelle chambre</h1>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-			</div>
-			<div class="modal-body">
-				<div class="form-add-chambre">
-					<div class="row">
-						<div class="step1 active">
-							<div class='col-12'>
-								<?php
-								echo $this->Form->hidden('hotel_id', array('value' => $hotel['Hotel']['id']));
-								?>
-							</div>
-							<div class='col-12'>
-								<?php
-								echo $this->Form->input('nom', array('placeholder' => '', 'label' => 'Nom/N° de la chambre'));
-								?>
-							</div>
-							<div class='col-12'>
-								<?php
-								echo $this->Form->input('type', array('placeholder' => '', 'label' => 'Catégorie'));
-								?>
-							</div>
-							<div class='col-12 mb-4 input-file'>
-								<div class="file-upload-wrapper">
-									<div class="file-upload-area">
-										<div class="upload-text">Glissez-déposez les Images ici</div>
-										<div class="upload-subtext">Ou</div>
-										<button type="button" class="choose-files-btn">Choisir des images <i class="fa-light fa-cloud-arrow-up"></i></button>
-
-										<?php echo $this->Form->file('images', array(
-											'name' => 'data[Chambre][images][]',
-											'class' => 'file-input',
-											'accept' => '.jpg, .jpeg, .png', // Accept only image and PDF files
-											'multiple' => true
-										)); ?>
-									</div>
-
-									<div class="file-info">
-										<div class="files-list"></div>
-									</div>
-								</div>
-
-								<div class="description-text">
-									Téléversez les images de la chambre.
-								</div>
-							</div>
-						</div>
-						<div class="step2">
-							<div class="row row_price_0">
-								<div class="col-md-4">
-									<div class="has-calendar-icon input text">
-										<label for="date_debut_prix0">Date debut prix</label>
-										<input name="data[Chambre][prices][0][date_debut]" id="date_debut_prix0" placeholder="" type="date">
-									</div>
-								</div>
-								<div class="col-md-4">
-									<div class="has-calendar-icon input text">
-										<label for="date_fin_prix0">Date fin prix</label>
-										<input name="data[Chambre][prices][0][date_fin]" id="date_fin_prix0" placeholder="" type="date">
-									</div>
-								</div>
-								<div class="col-md-3">
-									<div class="input text">
-										<label for="ChambrePrices0Prix">Prix</label>
-										<input name="data[Chambre][prices][0][prix]" placeholder="" type="text" id="ChambrePrices0Prix">
-									</div>
-								</div>
-								<div class="col-md-1">
-									<button type="button" class="btn btn-danger-rounded remove-row-btn" data-model_index="2" onclick="removeRowPrice(0,2)" style="display: none;">
-										<i class="fa-regular fa-trash"></i>
-									</button>
-								</div>
-							</div>
-							<div class="col-12">
-								<div class="text-end">
-									<button type="button" class="btn btn-primary-rounded  " data-model_index="2" onclick="addrowprice(this)">
-										<i class="fa-regular fa-plus"></i>
-									</button>
-								</div>
-							</div>
-						</div>
-					</div>
+<div class="ui-detail">
+	<div class="ui-detail__main">
+		<article class="stayhero" aria-label="Hôtel">
+			<div class="stayhero__media<?php echo $photos ? '' : ' stayhero__media--empty'; ?>">
+				<?php if ($photos): ?>
+					<a href="<?php echo h($this->File->storageUrl('hotels', $photos[0])); ?>" data-viewer data-title="<?php echo h($x['hotel']); ?>"><img src="<?php echo h($this->File->storageUrl('hotels', $photos[0])); ?>" alt="" decoding="async"></a>
+				<?php else: ?>
+					<?php echo $this->Icon->svg('hotel'); ?>
+				<?php endif; ?>
+				<div class="stayhero__badges">
+					<?php if ($stars): ?><span class="ui-tag ui-tag--ink stars-tag" aria-label="<?php echo $stars; ?> étoiles"><?php echo str_repeat('★', $stars); ?></span><?php endif; ?>
+				</div>
+				<div class="stayhero__title">
+					<h2><?php echo h($x['hotel']); ?></h2>
+					<p><?php if ($city !== ''): ?><span><?php echo h($city); ?></span><?php endif; ?><?php if (!empty($x['adresse'])): ?><span>· <?php echo h($x['adresse']); ?></span><?php endif; ?></p>
 				</div>
 			</div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary-rounded" data-bs-dismiss="modal">Fermer</button>
-				<button type="button" class="btn btn-secondary-rounded" id="retourBtn" onclick="previousStep()" style="display: none;">Retour</button>
-				<button type="button" class="btn btn-primary-rounded" id="suivantBtn" onclick="nextStep()">Suivant</button>
-				<button type="submit" class="btn btn-primary-rounded" id="enregistrerBtn" onclick="saveForm(e)" style="display: none;">Enregistrer</button>
-			</div>
-			<?php echo $this->Form->end(); ?>
-		</div>
-	</div>
-</div>
-
-
-<!-- Modal -->
-<div class="modal fade" id="add_price_modal" tabindex="-1" aria-labelledby="add_price_modalLabel" aria-hidden="true">
-	<div class="modal-dialog modal-dialog-centered modal-lg">
-		<div class="modal-content">
-			<?php echo $this->Form->create('Hotelprice', array(
-				'url' => array('controller' => 'hotelprices', 'action' => 'edit', $hotel['Hotel']['id'])
-			)); ?>
-			<div class="modal-header">
-				<h1 class="modal-title fs-5" id="add_price_modalLabel">Mettre à jour les prix<span class="chambre_name"></span></h1>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-			</div>
-			<div class="modal-body">
-				<div class="form-add-chambre">
-					<div class="row">
-						<div class="step3">
-							<input name="data[Chambre][delete_ids]" id="delete_ids" class="delete_ids" type="hidden" value="">
-
-
-							<div class="col-12">
-								<div class="text-end">
-									<button type="button" class="btn btn-primary-rounded add_btn" data-chambre_id="" data-model_index="3" onclick="addrowprice(this)">
-										<i class="fa-regular fa-plus"></i>
-									</button>
-								</div>
-							</div>
-						</div>
-					</div>
+			<?php if (count($photos) > 1): ?>
+				<div class="appt-thumbs">
+					<?php foreach (array_slice($photos, 1, 6) as $i => $p): ?>
+						<a href="<?php echo h($this->File->storageUrl('hotels', $p)); ?>" data-viewer data-title="<?php echo h($x['hotel'] . ' · photo ' . ($i + 2)); ?>"><img src="<?php echo h($this->File->storageUrl('hotels', $p)); ?>" alt="" loading="lazy"></a>
+					<?php endforeach; ?>
 				</div>
-			</div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary-rounded" data-bs-dismiss="modal">Fermer</button>
-				<button type="submit" class="btn btn-primary-rounded">Enregistrer</button>
-			</div>
-			<?php echo $this->Form->end(); ?>
-		</div>
-	</div>
-</div>
+			<?php endif; ?>
+		</article>
 
-
-<!-- Modal -->
-<div class="modal fade" id="edit_info_modal" tabindex="-1" aria-labelledby="edit_info_modalLabel" aria-hidden="true">
-	<div class="modal-dialog modal-dialog-centered modal-lg">
-		<div class="modal-content">
-			<?php echo $this->Form->create('chambres', array(
-				'url' => array('controller' => 'chambres', 'action' => 'edit', $hotel['Hotel']['id'])
-			)); ?>
-			<div class="modal-header">
-				<h1 class="modal-title fs-5" id="edit_info_modalLabel">Éditer les informations de la chambre<span class="chambre_name"></span></h1>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+		<section class="ui-module" aria-labelledby="m-rooms">
+			<div class="ui-module__head">
+				<h2 class="ui-module__tab" id="m-rooms"><span class="ui-module__count<?php echo $rooms ? '' : ' ui-module__count--quiet'; ?>"><?php echo count($rooms); ?></span>Chambres et tarifs</h2>
+				<button type="button" class="ui-module__more" data-sheet-open="sheet-room-new">Ajouter <?php echo $this->Icon->svg('chevron-right', 'ui-ico--sm'); ?></button>
 			</div>
-			<div class="modal-body">
-				<div class="form-add-chambre">
-					<div class="row">
-						<div class="step4">
-							<div class="row">
-								<div class="col-md-6">
-									<div class="input text">
-										<input name="data[Chambre][id]" id="Chambreidedite" type="hidden">
-										<label for="ChambreNomedite">Nom/N° de la chambre</label>
-										<input name="data[Chambre][nom]" id="ChambreNomedite" placeholder="" type="text">
-									</div>
+			<?php if (!$rooms): ?>
+				<p class="ui-empty-line"><?php echo $this->Icon->svg('bed-double', 'ui-ico--sm'); ?> Aucune chambre : ajoutez-en une pour que l’hôtel soit proposé dans les demandes.</p>
+			<?php else: ?>
+				<ul class="rooms">
+					<?php foreach ($rooms as $room): list($list, $cur, $next) = $periods($room);
+						$img = trim((string)$room['images']);
+						$json = array_map(function ($r) { return array('id' => $r['id'], 'date_debut' => $r['date_debut'], 'date_fin' => $r['date_fin'], 'prix' => $r['prix']); }, $list);
+					?>
+						<li class="room">
+							<div class="room__head">
+								<span class="room__img<?php echo $img === '' ? ' room__img--empty' : ''; ?>">
+									<?php if ($img !== ''): ?><img src="<?php echo h($this->File->storageUrl('chambres', $img)); ?>" alt="" loading="lazy"><?php else: ?><?php echo $this->Icon->svg('bed-double'); ?><?php endif; ?>
+								</span>
+								<div class="room__main">
+									<b><?php echo h($room['nom']); ?></b>
+									<?php if (!empty($room['type'])): ?><span class="ui-tag ui-tag--line"><?php echo h($room['type']); ?></span><?php endif; ?>
 								</div>
-								<div class="col-md-6">
-									<div class="input text">
-										<label for="Chambretypeedite">Catégorie</label>
-										<input name="data[Chambre][type]" id="Chambretypeedite" placeholder="" type="text">
-									</div>
+								<div class="room__now">
+									<?php if ($cur): ?>
+										<b><?php echo $price($cur['prix']); ?></b><small>par nuit aujourd’hui</small>
+									<?php elseif ($next): ?>
+										<b class="muted"><?php echo $price($next['prix']); ?></b><small>à partir du <?php echo $this->Ui->date($next['date_debut']); ?></small>
+									<?php else: ?>
+										<span class="ui-tag ui-tag--danger">Aucun tarif en cours</span>
+									<?php endif; ?>
 								</div>
-								<div class='col-12 mb-4 input-file'>
-									<div class="file-upload-wrapper">
-										<div class="file-upload-area">
-											<div class="upload-text">Glissez-déposez les Images ici</div>
-											<div class="upload-subtext">Ou</div>
-											<button type="button" class="choose-files-btn">Choisir des images <i class="fa-light fa-cloud-arrow-up"></i></button>
-
-											<?php echo $this->Form->file('images', array(
-												'name' => 'data[Chambre][images][]',
-												'class' => 'file-input',
-												'accept' => '.jpg, .jpeg, .png', // Accept only image and PDF files
-												'multiple' => true
-											)); ?>
-										</div>
-
-										<div class="file-info">
-											<div class="files-list"></div>
-										</div>
-									</div>
-
-									<div class="description-text">
-										Téléversez les images de la chambre.
-									</div>
+								<div class="room__actions">
+									<button type="button" class="ui-btn ui-btn--secondary ui-btn--sm" data-sheet-open="sheet-prices" data-room="<?php echo (int)$room['id']; ?>" data-room-name="<?php echo h($room['nom']); ?>" data-prices="<?php echo h(json_encode($json)); ?>"><?php echo $this->Icon->svg('calendar-days'); ?> Tarifs</button>
+									<button type="button" class="ui-act" data-sheet-open="sheet-room-edit" data-room="<?php echo (int)$room['id']; ?>" data-room-name="<?php echo h($room['nom']); ?>" data-room-type="<?php echo h($room['type']); ?>" title="Modifier la chambre"><?php echo $this->Icon->svg('pencil'); ?><span class="sr-only">Modifier la chambre <?php echo h($room['nom']); ?></span></button>
 								</div>
 							</div>
-
-
-						</div>
-					</div>
-				</div>
-			</div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary-rounded" data-bs-dismiss="modal">Fermer</button>
-				<button type="submit" class="btn btn-primary-rounded">Enregistrer</button>
-			</div>
-			<?php echo $this->Form->end(); ?>
-		</div>
-	</div>
-</div>
-
-
-<div class="hotels view">
-
-	<div class="col-md-12 little-title-section">
-		<span class="little-title"><?php echo $hotel['Hotel']['hotel'] ?></span>
-		<div class="actions">
-			<!-- Button trigger modal -->
-			<button type="button" class="btn btn-primary-rounded" data-bs-toggle="modal" data-bs-target="#chambremodal">
-				Nouvelle chambre
-			</button>
-
-
-		</div>
-	</div>
-
-	<div class="card view-card">
-		<div class="card-body">
-			<div class="col-12">
-				<div class="row row-gap-3">
-					<?php if (!empty($hotel['Hotel']['region'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Region'); ?></label>
-								<span><?php echo h($hotel['Hotel']['region']); ?></span>
-							</div>
-						</div>
-					<?php } ?>
-
-					<?php if (!empty($hotel['Ville']['ville'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Ville'); ?></label>
-								<span><?php echo h($hotel['Ville']['ville']); ?></span>
-							</div>
-						</div>
-					<?php } ?>
-
-					<?php if (!empty($hotel['Hotel']['adresse'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Adresse'); ?></label>
-								<span><?php echo h($hotel['Hotel']['adresse']); ?></span>
-							</div>
-						</div>
-					<?php } ?>
-
-					<?php if (!empty($hotel['Hotel']['images'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Images'); ?></label>
-								<span><?php echo h($hotel['Hotel']['images']); ?></span>
-							</div>
-						</div>
-					<?php } ?>
-
-					<?php if (!empty($hotel['Hotel']['etoile'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Étoile'); ?></label>
-								<div class="starts">
-									<?php for ($i = 0; $i < $hotel['Hotel']['etoile']; $i++) { ?>
-										<i class="fa-solid fa-star yellow m--3"></i>
-									<?php } ?>
-								</div>
-							</div>
-						</div>
-					<?php } ?>
-
-					<?php if (!empty($hotel['Hotel']['mail'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Email'); ?></label>
-								<span class="mails">
-									<?php
-									$mailArray = explode(';', $hotel['Hotel']['mail']);
+							<?php if ($list): ?>
+								<ol class="periods">
+									<?php foreach ($list as $r):
+										$state = $r['date_fin'] < $today ? 'past' : ($r['date_debut'] > $today ? 'future' : 'now');
 									?>
-									<?php foreach ($mailArray as $mail): ?>
-										<i class="fa-regular fa-envelope"></i> <?php echo h(trim($mail)); ?><br>
-									<?php endforeach; ?></span>
-							</div>
-						</div>
-					<?php } ?>
-
-					<?php if (!empty($hotel['Hotel']['telephone'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Téléphone'); ?></label>
-								<span><?php echo h($hotel['Hotel']['telephone']); ?></span>
-							</div>
-						</div>
-					<?php } ?>
-
-					<?php if (!empty($hotel['Hotel']['nom_responsable'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Nom du responsable'); ?></label>
-								<span><?php echo h($hotel['Hotel']['nom_responsable']); ?></span>
-							</div>
-						</div>
-					<?php } ?>
-
-					<?php if (!empty($hotel['Hotel']['created'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Date de création'); ?></label>
-								<span><?php echo h($hotel['Hotel']['created']); ?></span>
-							</div>
-						</div>
-					<?php } ?>
-
-					<?php if (!empty($hotel['Hotel']['reglement'])) { ?>
-						<div class="col-md-4">
-							<div class="info">
-								<label><?php echo __('Règlement'); ?></label>
-								<span><?php echo h($hotel['Hotel']['reglement']); ?></span>
-							</div>
-						</div>
-					<?php } ?>
-				</div>
-
-			</div>
-		</div>
+										<li class="period period--<?php echo $state; ?>">
+											<span class="period__dates"><?php echo $this->Ui->dateRange($r['date_debut'], $r['date_fin']) ?: (h($r['date_debut']) . ' → ' . h($r['date_fin'])); ?></span>
+											<span class="period__price"><?php echo $price($r['prix']); ?></span>
+											<?php if ($state === 'now'): ?><span class="ui-tag ui-tag--ok">En cours</span><?php endif; ?>
+										</li>
+									<?php endforeach; ?>
+								</ol>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+		</section>
 	</div>
 
+	<aside class="ui-detail__aside">
+		<section class="ui-module" aria-labelledby="m-contact">
+			<div class="ui-module__head"><h2 class="ui-module__tab" id="m-contact"><span class="ui-module__count"><?php echo $this->Icon->svg('mail'); ?></span>Contact</h2></div>
+			<dl class="ui-dl">
+				<div><dt>E-mails</dt><dd><?php if ($emails): foreach ($emails as $m): ?><a class="dl-line" href="mailto:<?php echo h($m); ?>"><?php echo h($m); ?></a><?php endforeach; else: ?>—<?php endif; ?></dd></div>
+				<div><dt>Téléphone</dt><dd><?php echo $x['telephone'] ? '<a href="tel:' . h(preg_replace('/[^0-9+]/', '', $x['telephone'])) . '">' . h($x['telephone']) . '</a>' : '—'; ?></dd></div>
+				<div><dt>Responsable</dt><dd><?php echo h($x['nom_responsable'] ?: '—'); ?></dd></div>
+				<?php if (!empty($x['region'])): ?><div><dt>Région</dt><dd><?php echo h($x['region']); ?></dd></div><?php endif; ?>
+				<div><dt>Ajouté le</dt><dd><?php echo $this->Ui->date($x['created'], true) ?: '—'; ?></dd></div>
+			</dl>
+		</section>
+		<?php if (trim((string)$x['reglement']) !== ''): ?>
+			<section class="ui-module" aria-labelledby="m-rules">
+				<div class="ui-module__head"><h2 class="ui-module__tab" id="m-rules"><span class="ui-module__count"><?php echo $this->Icon->svg('file-text'); ?></span>Conditions</h2></div>
+				<p class="rules-text"><?php echo nl2br(h($x['reglement'])); ?></p>
+			</section>
+		<?php endif; ?>
+	</aside>
 </div>
-<div class="row mt-4 row-gap-3">
-	<?php
-	// debug($hotel);
-	foreach ($hotel['Chambre'] as $val): ?>
-		<?php $hotelprices = $val["Hotelprice"];
-		$jsonPrices = htmlspecialchars(json_encode($hotelprices), ENT_QUOTES, 'UTF-8'); ?>
 
-		<div class="col-xl-4 col-lg-6 col-md-6  ">
-			<div class="card view-card price_card">
-				<div class="card-header">
-					<div class="div_card-title">
-						<h5 class="card-title">
-							<?php echo $val["nom"]; ?>
-						</h5>
-					</div>
-					<div class="action">
-						<button
-							type="button"
-							class="btn btn-primary-rounded btn-edit-price"
-							data-bs-toggle="modal"
-							data-bs-target="#add_price_modal"
-							data-prices="<?php echo $jsonPrices; ?>"
-							data-name="<?php echo htmlspecialchars($val["nom"], ENT_QUOTES, 'UTF-8'); ?>"
-							data-chambre_id="<?php echo $val["id"]; ?>"
-							onclick="edit_prices(this)">
-							<i class="fa-solid fa-arrows-rotate"></i>
-						</button>
-						<button
-							type="button"
-							class="btn btn-orange-rounded"
-							data-bs-toggle="modal"
-							data-bs-target="#edit_info_modal"
-							data-type="<?php echo $val["type"]; ?>"
-							data-images="<?php echo $val["images"]; ?>"
-							data-name="<?php echo htmlspecialchars($val["nom"], ENT_QUOTES, 'UTF-8'); ?>"
-							data-chambre_id="<?php echo $val["id"]; ?>"
-							onclick="edit_info_chambre(this)">
-							<i class="fa-regular fa-pen"></i>
-						</button>
-					</div>
-				</div>
-				<div class="card-body">
-					<table class="table">
-						<tbody>
-							<?php
-							if (!empty($hotelprices)) {
-								foreach ($hotelprices as $hotelprice): ?>
-									<tr>
-										<?php (date('Y-m-d') >= $hotelprice['date_debut'] && date('Y-m-d') <= $hotelprice['date_fin']) ?  $badge_color = "badge-light-success" : $badge_color = "badge-light-danger"; ?>
-										<td class="debut">
-											<i class="fa-light fa-calendar-arrow-down"></i>
-											<?php echo $hotelprice['date_debut']; ?>
-										</td>
-										<td>
-											<div class="arrow_icon">
-												<i class="fa-light fa-arrow-right"></i>
-											</div>
-										</td>
-										<td class="fin">
-											<i class="fa-light fa-calendar-arrow-up"></i>
-											<?php echo $hotelprice['date_fin']; ?>
-										</td>
-										<td class="div_prix">
-											<span class="badge <?= $badge_color; ?>"><?php echo $hotelprice['prix']; ?>Dh</span>
-										</td>
-									</tr>
-
-								<?php endforeach;
-							} else { ?>
-								<div class="alert alert-danger" role="alert">
-									Cette chambre n'a aucun prix.
-								</div>
-							<?php } ?>
-						</tbody>
-					</table>
-				</div>
-			</div>
+<?php /* ---------- Sheet: new room (posts to this page, as before) ---------- */ ?>
+<dialog class="ui-sheet ui-sheet--dialog" id="sheet-room-new" aria-labelledby="sheet-room-new-title">
+	<div class="ui-sheet__panel">
+		<div class="ui-sheet__grab" aria-hidden="true"></div>
+		<div class="ui-sheet__head">
+			<h2 id="sheet-room-new-title">Nouvelle chambre</h2>
+			<button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" data-sheet-close aria-label="Fermer"><?php echo $this->Icon->svg('x'); ?></button>
 		</div>
+		<?php echo $this->Form->create('Chambre', array('type' => 'file', 'url' => array('controller' => 'hotels', 'action' => 'view', $hid), 'id' => 'room-new-form', 'class' => 'sheet-form', 'novalidate' => true)); ?>
+			<input type="hidden" name="data[Chambre][hotel_id]" value="<?php echo (int)$hid; ?>">
+			<div class="ui-grid-2">
+				<div class="ui-field" data-required><label for="rn-name">Nom ou n° de la chambre</label><input type="text" id="rn-name" name="data[Chambre][nom]" autocomplete="off" placeholder="Chambre supérieure single"><p class="ui-field__error"><?php echo $alert; ?>Saisissez le nom de la chambre.</p></div>
+				<div class="ui-field" data-required><label for="rn-type">Catégorie</label><input type="text" id="rn-type" name="data[Chambre][type]" autocomplete="off" list="room-types" placeholder="Cadre / directeur"><p class="ui-field__error"><?php echo $alert; ?>Saisissez la catégorie.</p></div>
+			</div>
+			<div class="ui-field"><span class="ui-field__label" id="rn-img-lbl">Photo <span class="opt">(facultatif)</span></span>
+				<div class="ui-upload"><span class="ui-upload__ico"><?php echo $this->Icon->svg('upload'); ?></span><span class="ui-upload__txt"><b>Déposez ou choisissez une photo</b><small>JPG ou PNG · 10 Mo max.</small></span><span class="ui-act ui-upload__btn">Parcourir</span>
+					<input type="file" name="data[Chambre][images]" accept=".jpg,.jpeg,.png" aria-labelledby="rn-img-lbl"></div>
+				<ul class="ui-files"></ul>
+			</div>
+			<div class="price-rows" data-prices-for="new">
+				<div class="price-rows__head"><span class="ui-field__label">Tarifs par nuit</span><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-add-price><?php echo $this->Icon->svg('plus'); ?> Ajouter une période</button></div>
+				<ol class="price-rows__list"></ol>
+				<p class="price-rows__error" hidden><?php echo $alert; ?><span></span></p>
+			</div>
+			<div class="sheet-form__foot">
+				<button type="button" class="ui-btn ui-btn--ghost" data-sheet-close>Annuler</button>
+				<button type="submit" class="ui-btn ui-btn--primary"><?php echo $this->Icon->svg('check'); ?> Ajouter la chambre</button>
+			</div>
+		<?php echo $this->Form->end(); ?>
+	</div>
+</dialog>
 
+<?php /* ---------- Sheet: room prices (hotelprices/edit/{hotel}) ---------- */ ?>
+<dialog class="ui-sheet ui-sheet--dialog" id="sheet-prices" aria-labelledby="sheet-prices-title">
+	<div class="ui-sheet__panel">
+		<div class="ui-sheet__grab" aria-hidden="true"></div>
+		<div class="ui-sheet__head">
+			<h2 id="sheet-prices-title">Tarifs <small data-room-label></small></h2>
+			<button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" data-sheet-close aria-label="Fermer"><?php echo $this->Icon->svg('x'); ?></button>
+		</div>
+		<?php echo $this->Form->create('Hotelprice', array('url' => array('controller' => 'hotelprices', 'action' => 'edit', $hid), 'id' => 'prices-form', 'class' => 'sheet-form', 'novalidate' => true)); ?>
+			<input type="hidden" name="data[Chambre][delete_ids]" value="" data-delete-ids>
+			<div class="price-rows" data-prices-for="edit">
+				<div class="price-rows__head"><span class="ui-field__label">Périodes et prix par nuit</span><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm" data-add-price><?php echo $this->Icon->svg('plus'); ?> Ajouter une période</button></div>
+				<ol class="price-rows__list"></ol>
+				<p class="price-rows__error" hidden><?php echo $alert; ?><span></span></p>
+			</div>
+			<p class="ui-field__help">Une période supprimée ici est effacée à l’enregistrement.</p>
+			<div class="sheet-form__foot">
+				<button type="button" class="ui-btn ui-btn--ghost" data-sheet-close>Annuler</button>
+				<button type="submit" class="ui-btn ui-btn--primary"><?php echo $this->Icon->svg('check'); ?> Enregistrer les tarifs</button>
+			</div>
+		<?php echo $this->Form->end(); ?>
+	</div>
+</dialog>
 
-	<?php endforeach; ?>
-</div>
+<?php /* ---------- Sheet: room details (chambres/edit/{hotel}) ---------- */ ?>
+<dialog class="ui-sheet ui-sheet--dialog" id="sheet-room-edit" aria-labelledby="sheet-room-edit-title">
+	<div class="ui-sheet__panel">
+		<div class="ui-sheet__grab" aria-hidden="true"></div>
+		<div class="ui-sheet__head">
+			<h2 id="sheet-room-edit-title">Modifier la chambre</h2>
+			<button type="button" class="ui-btn ui-btn--ghost ui-btn--icon" data-sheet-close aria-label="Fermer"><?php echo $this->Icon->svg('x'); ?></button>
+		</div>
+		<?php echo $this->Form->create('Chambre', array('type' => 'file', 'url' => array('controller' => 'chambres', 'action' => 'edit', $hid), 'id' => 'room-edit-form', 'class' => 'sheet-form', 'novalidate' => true)); ?>
+			<input type="hidden" name="data[Chambre][id]" id="re-id" value="">
+			<div class="ui-grid-2">
+				<div class="ui-field" data-required><label for="re-name">Nom ou n° de la chambre</label><input type="text" id="re-name" name="data[Chambre][nom]" autocomplete="off"><p class="ui-field__error"><?php echo $alert; ?>Saisissez le nom de la chambre.</p></div>
+				<div class="ui-field" data-required><label for="re-type">Catégorie</label><input type="text" id="re-type" name="data[Chambre][type]" autocomplete="off" list="room-types"><p class="ui-field__error"><?php echo $alert; ?>Saisissez la catégorie.</p></div>
+			</div>
+			<div class="ui-field"><span class="ui-field__label" id="re-img-lbl">Nouvelle photo <span class="opt">(facultatif, remplace l’actuelle)</span></span>
+				<div class="ui-upload"><span class="ui-upload__ico"><?php echo $this->Icon->svg('upload'); ?></span><span class="ui-upload__txt"><b>Déposez ou choisissez une photo</b><small>JPG ou PNG · 10 Mo max.</small></span><span class="ui-act ui-upload__btn">Parcourir</span>
+					<input type="file" name="data[Chambre][images]" accept=".jpg,.jpeg,.png" aria-labelledby="re-img-lbl"></div>
+				<ul class="ui-files"></ul>
+			</div>
+			<div class="sheet-form__foot">
+				<button type="button" class="ui-btn ui-btn--ghost" data-sheet-close>Annuler</button>
+				<button type="submit" class="ui-btn ui-btn--primary"><?php echo $this->Icon->svg('check'); ?> Enregistrer</button>
+			</div>
+		<?php echo $this->Form->end(); ?>
+	</div>
+</dialog>
+<datalist id="room-types"><?php foreach (array_unique(array_filter(array_map(function ($r) { return trim((string)$r['type']); }, $rooms))) as $t): ?><option value="<?php echo h($t); ?>"><?php endforeach; ?></datalist>
 
-
-<?php echo $this->Html->script('input_file'); ?>
+<template id="price-row-tpl">
+	<li class="price-row">
+		<input type="hidden" data-k="id">
+		<input type="hidden" data-k="chambre_id">
+		<label class="price-row__f"><span>Du</span><input type="date" data-k="date_debut" required></label>
+		<label class="price-row__f"><span>Au</span><input type="date" data-k="date_fin" required></label>
+		<label class="price-row__f price-row__f--price"><span>Prix / nuit</span><span class="ui-input-unit"><input type="number" data-k="prix" min="0" step="1" inputmode="numeric" required><span>MAD</span></span></label>
+		<button type="button" class="ui-act ui-act--danger" data-remove-price title="Retirer cette période"><?php echo $this->Icon->svg('trash-2'); ?><span class="sr-only">Retirer cette période</span></button>
+	</li>
+</template>
 
 <script>
-	document.addEventListener("DOMContentLoaded", function() {
-		flatpickr(".has-calendar-icon input", {
-			dateFormat: "Y-m-d",
-			locale: "fr",
-			allowInput: true
+(function () {
+	var tpl = document.getElementById('price-row-tpl');
+
+	// One price-rows block = a list of rows named data[Chambre][prices][i][...]
+	function rows(block) { return block.querySelector('.price-rows__list'); }
+	function renumber(block) {
+		var list = rows(block).children;
+		Array.prototype.forEach.call(list, function (li, i) {
+			li.querySelectorAll('[data-k]').forEach(function (inp) { inp.name = 'data[Chambre][prices][' + i + '][' + inp.dataset.k + ']'; });
+		});
+		block.querySelectorAll('[data-remove-price]').forEach(function (b) { b.hidden = list.length < 2 && block.dataset.pricesFor === 'new'; });
+	}
+	function addRow(block, v) {
+		v = v || {};
+		var li = tpl.content.firstElementChild.cloneNode(true);
+		['id', 'chambre_id', 'date_debut', 'date_fin', 'prix'].forEach(function (k) {
+			var inp = li.querySelector('[data-k="' + k + '"]');
+			inp.value = v[k] != null ? String(v[k]).replace(/\s/g, '') : '';
+		});
+		if (!v.id) li.querySelector('[data-k="id"]').remove();
+		if (block.dataset.pricesFor === 'new') li.querySelector('[data-k="chambre_id"]').remove();
+		else li.querySelector('[data-k="chambre_id"]').value = block.dataset.room || '';
+		rows(block).appendChild(li);
+		renumber(block);
+		return li;
+	}
+	function validate(block, needOne) {
+		var err = block.querySelector('.price-rows__error'), msg = '';
+		var list = Array.prototype.slice.call(rows(block).children);
+		list.forEach(function (li) { li.classList.remove('is-invalid'); });
+		for (var i = 0; i < list.length; i++) {
+			var g = function (k) { return list[i].querySelector('[data-k="' + k + '"]').value; };
+			if (!g('date_debut') || !g('date_fin') || g('prix') === '') { msg = 'Complétez les dates et le prix de chaque période.'; list[i].classList.add('is-invalid'); break; }
+			if (g('date_fin') < g('date_debut')) { msg = 'La fin d’une période doit être après son début.'; list[i].classList.add('is-invalid'); break; }
+		}
+		if (!msg && needOne && !list.length) msg = 'Ajoutez au moins une période.';
+		err.hidden = !msg;
+		err.querySelector('span').textContent = msg;
+		return !msg;
+	}
+	function required(form) {
+		var first = null;
+		form.querySelectorAll('.ui-field[data-required]').forEach(function (f) {
+			var inp = f.querySelector('input, select, textarea');
+			var ok = inp && inp.value.trim() !== '';
+			f.classList.toggle('is-invalid', !ok);
+			if (!ok && !first) first = inp;
+		});
+		if (first) first.focus();
+		return !first;
+	}
+	document.querySelectorAll('.price-rows').forEach(function (block) {
+		block.addEventListener('click', function (e) {
+			if (e.target.closest('[data-add-price]')) { addRow(block).querySelector('input[type="date"]').focus(); }
+			var rm = e.target.closest('[data-remove-price]');
+			if (rm) {
+				var li = rm.closest('li'), idInp = li.querySelector('[data-k="id"]');
+				var del = block.closest('form').querySelector('[data-delete-ids]');
+				if (idInp && idInp.value && del) del.value = del.value ? del.value + ',' + idInp.value : idInp.value;
+				li.remove();
+				renumber(block);
+			}
 		});
 	});
 
-
-	let currentStep = 1;
-	let priceRowIndex = 0;
-
-	// Initialize modal
-	document.getElementById('chambremodal').addEventListener('show.bs.modal', function() {
-		resetModal();
-		reset(2);
+	// New room: fresh form each time it opens
+	var newForm = document.getElementById('room-new-form'), newBlock = newForm.querySelector('.price-rows');
+	document.querySelectorAll('[data-sheet-open="sheet-room-new"]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			newForm.reset();
+			newForm.querySelectorAll('.is-invalid').forEach(function (f) { f.classList.remove('is-invalid'); });
+			rows(newBlock).innerHTML = '';
+			addRow(newBlock);
+			newBlock.querySelector('.price-rows__error').hidden = true;
+		});
 	});
-	document.getElementById('add_price_modal').addEventListener('show.bs.modal', function() {
-		reset(3);
+	newForm.addEventListener('submit', function (e) {
+		if (!required(newForm) || !validate(newBlock, true)) e.preventDefault();
 	});
 
-	function resetModal() {
-		currentStep = 1;
-		priceRowIndex = 0;
-
-		// Show step 1, hide step 2
-		document.querySelector('.step1').classList.add('active');
-		document.querySelector('.step2').classList.remove('active');
-
-		// Reset buttons
-		document.getElementById('suivantBtn').style.display = 'inline-block';
-		document.getElementById('enregistrerBtn').style.display = 'none';
-		document.getElementById('retourBtn').style.display = 'none';
-
-
-	}
-
-	function reset(index) {
-		// Get the container for step
-		const step2 = document.querySelector('.step' + index);
-		const allPriceRows = step2.querySelectorAll('.row[class*="row_price_"]');
-
-		// Remove all rows except the first one
-		if (index == 3) {
-			arraytoremove = [];
-			step2.querySelector('.delete_ids').value = '';
-		}
-
-		allPriceRows.forEach((row, idx) => {
-			if (index == 3 || (index == 2 && idx !== 0)) {
-				row.remove();
-			}
+	// Prices: load the room's periods into the sheet
+	var pForm = document.getElementById('prices-form'), pBlock = pForm.querySelector('.price-rows');
+	document.querySelectorAll('[data-sheet-open="sheet-prices"]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var list = [];
+			try { list = JSON.parse(b.dataset.prices || '[]'); } catch (err) { list = []; }
+			pBlock.dataset.room = b.dataset.room;
+			pForm.querySelector('[data-delete-ids]').value = '';
+			pForm.closest('.ui-sheet__panel').querySelector('[data-room-label]').textContent = '· ' + b.dataset.roomName;
+			rows(pBlock).innerHTML = '';
+			list.forEach(function (p) { addRow(pBlock, p); });
+			if (!list.length) addRow(pBlock);
+			pBlock.querySelector('.price-rows__error').hidden = true;
 		});
+	});
+	pForm.addEventListener('submit', function (e) { if (!validate(pBlock, false)) e.preventDefault(); });
 
-		// Reset first row values
-		const firstRow = step2.querySelector('.row_price_0');
-		if (firstRow) {
-			const inputs = firstRow.querySelectorAll('input');
-			inputs.forEach(input => input.value = '');
-
-			const removeBtn = firstRow.querySelector('.remove-row-btn');
-			if (removeBtn) {
-				removeBtn.style.display = 'none';
-			}
-		}
-	}
-
-
-	function nextStep() {
-		if (currentStep === 1) {
-			// Validate step 1 if needed
-			if (!validateStep1()) {
-				return;
-			}
-
-			currentStep = 2;
-			document.querySelector('.step1').classList.remove('active');
-			document.querySelector('.step2').classList.add('active');
-
-			// Update buttons
-			document.getElementById('suivantBtn').style.display = 'none';
-			document.getElementById('enregistrerBtn').style.display = 'inline-block';
-			document.getElementById('retourBtn').style.display = 'inline-block';
-		}
-	}
-
-	function previousStep() {
-		if (currentStep === 2) {
-			currentStep = 1;
-			document.querySelector('.step2').classList.remove('active');
-			document.querySelector('.step1').classList.add('active');
-
-			// Update buttons
-			document.getElementById('suivantBtn').style.display = 'inline-block';
-			document.getElementById('enregistrerBtn').style.display = 'none';
-			document.getElementById('retourBtn').style.display = 'none';
-		}
-	}
-
-	function validateStep1() {
-		const nom = document.getElementById('ChambreNom').value;
-		const type = document.getElementById('ChambreType').value;
-
-		if (!nom || !type) {
-			alert('Veuillez remplir tous les champs obligatoires');
-			return false;
-		}
-
-		return true;
-	}
-
-	function addrowprice(element) {
-		priceRowIndex++;
-		const model_index = element.dataset.model_index;
-		const chambre_id = element.dataset.chambre_id;
-
-		const step2 = document.querySelector('.step' + model_index);
-
-
-		const addButtonContainer = step2.querySelector('.col-12:last-child');
-
-		const newRow = document.createElement('div');
-		newRow.className = `row row_price_${priceRowIndex}`;
-		newRow.innerHTML = `
-		<input name="data[Chambre][prices][${priceRowIndex}][chambre_id]" id="chambre_id${priceRowIndex}" class="chambre_id" type="hidden" value="${chambre_id}">
-        <div class="col-md-4">
-            <div class="has-calendar-icon input text">
-                <label for="date_debut_prix${priceRowIndex}">Date debut prix</label>
-                <input name="data[Chambre][prices][${priceRowIndex}][date_debut]" id="date_debut_prix${priceRowIndex}" placeholder="" type="text">
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="has-calendar-icon input text">
-                <label for="date_fin_prix${priceRowIndex}">Date fin prix</label>
-                <input name="data[Chambre][prices][${priceRowIndex}][date_fin]" id="date_fin_prix${priceRowIndex}" placeholder="" type="text">
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="input text">
-                <label for="ChambrePrices${priceRowIndex}Prix">Prix</label>
-                <input name="data[Chambre][prices][${priceRowIndex}][prix]" placeholder="" type="text" id="ChambrePrices${priceRowIndex}Prix">
-            </div>
-        </div>
-        <div class="col-md-1">
-            <button type="button" class="btn btn-danger-rounded remove-row-btn" data-model_index=${model_index} onclick="removeRowPrice(${priceRowIndex}, ${model_index})">
-                <i class="fa-regular fa-trash"></i>
-            </button>
-        </div>
-    `;
-
-		step2.insertBefore(newRow, addButtonContainer);
-
-		// ✅ Re-initialize flatpickr for only the two new inputs
-		flatpickr(`#date_debut_prix${priceRowIndex}`, {
-			dateFormat: "Y-m-d",
-			locale: "fr",
-			allowInput: true
+	// Room details
+	var eForm = document.getElementById('room-edit-form');
+	document.querySelectorAll('[data-sheet-open="sheet-room-edit"]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			eForm.reset();
+			eForm.querySelectorAll('.is-invalid').forEach(function (f) { f.classList.remove('is-invalid'); });
+			document.getElementById('re-id').value = b.dataset.room;
+			document.getElementById('re-name').value = b.dataset.roomName || '';
+			document.getElementById('re-type').value = b.dataset.roomType || '';
+			document.getElementById('sheet-room-edit-title').textContent = 'Modifier · ' + (b.dataset.roomName || 'chambre');
 		});
-		flatpickr(`#date_fin_prix${priceRowIndex}`, {
-			dateFormat: "Y-m-d",
-			locale: "fr",
-			allowInput: true
-		});
-
-		updateRemoveButtons();
-	}
-
-	let arraytoremove = [];
-
-	function removeRowPrice(index, modal_i) {
-		const step = document.querySelector('.step' + modal_i);
-		const rowToRemove = step.querySelector(`.row_price_${index}`);
-
-		console.log('Step:', step);
-
-		if (!rowToRemove || !step) return; // Stop if any required element is missing
-
-		const hotelPriceInput = rowToRemove.querySelector('.hotelprice_id');
-
-		// If hotelprice_id exists, add it to arraytoremove
-		if (hotelPriceInput && hotelPriceInput.value) {
-			arraytoremove.push(hotelPriceInput.value);
-			const deleteInput = step.querySelector('.delete_ids');
-			if (deleteInput) {
-				deleteInput.value = arraytoremove.join(',');
-			}
-		}
-
-		rowToRemove.remove();
-		updateRemoveButtons();
-	}
-
-
-
-	function updateRemoveButtons() {
-		const allPriceRows = document.querySelectorAll('.row[class*="row_price_"]');
-
-		allPriceRows.forEach((row, index) => {
-			const removeBtn = row.querySelector('.remove-row-btn');
-			if (removeBtn) {
-				// Show remove button only if there's more than one row
-				if (allPriceRows.length > 1) {
-					removeBtn.style.display = 'inline-block';
-				} else {
-					removeBtn.style.display = 'none';
-				}
-			}
-		});
-	}
-
-	function saveForm(e) {
-		e.preventDefault(); // ✅ Corrigé ici
-
-		if (!validateStep2()) {
-			return false;
-		}
-
-		// ✅ Fermer le modal AVANT le return
-		const modal = bootstrap.Modal.getInstance(document.getElementById('chambremodal'));
-		modal.hide();
-
-		// Ici, tu peux éventuellement soumettre le formulaire avec AJAX ou autre
-		return true;
-	}
-
-
-	function validateStep2() {
-		const priceRows = document.querySelectorAll('.row[class*="row_price_"]');
-
-		for (let row of priceRows) {
-			const dateDebut = row.querySelector('input[name*="[date_debut]"]').value;
-			const dateFin = row.querySelector('input[name*="[date_fin]"]').value;
-			const prix = row.querySelector('input[name*="[prix]"]').value;
-
-			if (!dateDebut || !dateFin || !prix) {
-				alert('Veuillez remplir tous les champs de prix');
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	async function edit_prices(button) {
-		await reset(3);
-		priceRowIndex = 0;
-
-		const pricesJson = button.getAttribute('data-prices');
-		const name = button.getAttribute('data-name');
-		const chambre_id = button.getAttribute('data-chambre_id');
-
-		let prices = [];
-		try {
-			prices = JSON.parse(pricesJson);
-		} catch (e) {
-			console.error("Invalid JSON in data-prices", e);
-			// Even if JSON parsing fails, prices will remain empty and we handle it below
-		}
-
-		const step2 = document.querySelector('.step3');
-		const addButtonContainer = step2.querySelector('.col-12:last-child');
-
-		const addBtn = step2.querySelector('.add_btn');
-		if (addBtn) {
-			addBtn.setAttribute('data-chambre_id', chambre_id);
-		}
-
-		// ✅ Ensure at least one row exists
-		if (prices.length === 0) {
-			prices.push({
-				id: "",
-				chambre_id: chambre_id,
-				date_debut: "",
-				date_fin: "",
-				prix: ""
-			});
-		}
-
-		prices.forEach((element, index) => {
-			const newRow = document.createElement('div');
-			newRow.className = `row row_price_${index}`;
-			newRow.innerHTML = `
-			<input name="data[Chambre][prices][${index}][id]" id="id_${index}" class="hotelprice_id" type="hidden" value="${element.id}">
-			<input name="data[Chambre][prices][${index}][chambre_id]" id="chambre_id${index}" class="chambre_id" type="hidden" value="${chambre_id}">
-			<div class="col-md-4">
-				<div class="has-calendar-icon input text">
-					<label for="date_debut_prix${index}">Date debut prix</label>
-					<input name="data[Chambre][prices][${index}][date_debut]" id="date_debut_prix${index}" placeholder="" type="text" value="${element.date_debut}">
-				</div>
-			</div>
-			<div class="col-md-4">
-				<div class="has-calendar-icon input text">
-					<label for="date_fin_prix${index}">Date fin prix</label>
-					<input name="data[Chambre][prices][${index}][date_fin]" id="date_fin_prix${index}" placeholder="" type="text" value="${element.date_fin}">
-				</div>
-			</div>
-			<div class="col-md-3">
-				<div class="input text">
-					<label for="ChambrePrices${index}Prix">Prix</label>
-					<input name="data[Chambre][prices][${index}][prix]" placeholder="" type="text" id="ChambrePrices${index}Prix" value="${element.prix}">
-				</div>
-			</div>
-			<div class="col-md-1">
-				<button type="button" class="btn btn-danger-rounded remove-row-btn" onclick="removeRowPrice(${index},3)">
-					<i class="fa-regular fa-trash"></i>
-				</button>
-			</div>
-		`;
-
-			step2.insertBefore(newRow, addButtonContainer);
-
-			flatpickr(`#date_debut_prix${index}`, {
-				dateFormat: "Y-m-d",
-				locale: "fr",
-				allowInput: true
-			});
-			flatpickr(`#date_fin_prix${index}`, {
-				dateFormat: "Y-m-d",
-				locale: "fr",
-				allowInput: true
-			});
-
-			priceRowIndex = index;
-		});
-
-		updateRemoveButtons();
-	}
-
-	async function edit_info_chambre(button) {
-
-		const name = button.getAttribute('data-name');
-		const type = button.getAttribute('data-type');
-		const images = button.getAttribute('data-images');
-		const chambre_id = button.getAttribute('data-chambre_id');
-
-		document.getElementById("Chambreidedite").value = chambre_id;
-		document.getElementById("ChambreNomedite").value = name;
-		document.getElementById("Chambretypeedite").value = type;
-
-	}
+	});
+	eForm.addEventListener('submit', function (e) { if (!required(eForm)) e.preventDefault(); });
+})();
 </script>

@@ -148,9 +148,9 @@ class ChambresController extends AppController
 		}
 		$this->request->allowMethod('post', 'delete');
 		if ($this->Chambre->delete($id)) {
-			$this->Session->setFlash(__('The Chambre has been deleted.'));
+			$this->Session->setFlash(__('L’élément a été supprimé.'));
 		} else {
-			$this->Session->setFlash(__('The Chambre could not be deleted. Please, try again.'));
+			$this->Session->setFlash(__('La suppression a échoué. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}

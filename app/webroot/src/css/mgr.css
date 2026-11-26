@@ -1,0 +1,16 @@
+/* MGR design system. Source file: edit here, then `npm run build:css`.
+   Output: app/webroot/dist/mgr.min.css. Tokens and components: see DESIGN.md. */
+
+@import "fonts.css";
+@import "tokens.css";
+@import "base.css";
+@import "shell.css";
+@import "components.css";
+@import "dashboard.css";
+@import "lists.css";
+@import "forms.css";
+@import "auth.css";
+@import "detail.css";
+@import "fleet.css";
+@import "settings.css";
+@import "legacy.css";

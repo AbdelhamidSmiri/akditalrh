@@ -16,12 +16,12 @@
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('site_id', array('placeholder'=>''));
+		echo $this->Form->input('site_id', array('label' => 'Site', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('user_id', array('placeholder'=>''));
+		echo $this->Form->input('user_id', array('label' => 'Collaborateur', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
@@ -36,17 +36,17 @@
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('mail', array('placeholder'=>''));
+		echo $this->Form->input('mail', array('label' => 'E-mail', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('telephone', array('placeholder'=>''));
+		echo $this->Form->input('telephone', array('label' => 'Téléphone', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('status', array('placeholder'=>''));
+		echo $this->Form->input('status', array('label' => 'Statut', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
@@ -56,17 +56,17 @@
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('date_debut', array('placeholder'=>''));
+		echo $this->Form->input('date_debut', array('label' => 'Date de début', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('date_fin', array('placeholder'=>''));
+		echo $this->Form->input('date_fin', array('label' => 'Date de fin', 'placeholder'=>''));
 	?>
 	</div>
 	<div class='col-12'>
 	<?php
-		echo $this->Form->input('note', array('placeholder'=>''));
+		echo $this->Form->input('note', array('label' => 'Note', 'placeholder'=>''));
 	?>
 	</div>
 					<div class='submit-section'>

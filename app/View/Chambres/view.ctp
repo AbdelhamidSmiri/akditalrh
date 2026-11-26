@@ -12,13 +12,13 @@
 				<div class="row row-gap-3">
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Etoile'); ?></label>
+							<label><?php echo __('Étoiles'); ?></label>
 							<span><?php echo h($chambre['Hotel']['etoile']); ?></span>
 						</div>
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Region'); ?></label>
+							<label><?php echo __('Région'); ?></label>
 							<span><?php echo h($chambre['Hotel']['region']); ?></span>
 						</div>
 					</div>
@@ -42,31 +42,31 @@
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Mail'); ?></label>
+							<label><?php echo __('E-mail'); ?></label>
 							<span><?php echo h($chambre['Hotel']['mail']); ?></span>
 						</div>
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Telephone'); ?></label>
+							<label><?php echo __('Téléphone'); ?></label>
 							<span><?php echo h($chambre['Hotel']['telephone']); ?></span>
 						</div>
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Nom Responsable'); ?></label>
+							<label><?php echo __('Nom du responsable'); ?></label>
 							<span><?php echo h($chambre['Hotel']['nom_responsable']); ?></span>
 						</div>
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Created'); ?></label>
+							<label><?php echo __('Créé le'); ?></label>
 							<span><?php echo h($chambre['Hotel']['created']); ?></span>
 						</div>
 					</div>
 					<div class="col-md-3">
 						<div class="info">
-							<label><?php echo __('Reglement'); ?></label>
+							<label><?php echo __('Règlement'); ?></label>
 							<span><?php echo h($chambre['Hotel']['reglement']); ?></span>
 						</div>
 					</div>
@@ -85,7 +85,7 @@
 				<tr>
 					<th>date debut</th>
 					<th>date fin</th>
-					<th>prix</th>
+					<th>Prix</th>
 					<th>Etat</th>
 					<th class="actions">Actions</th>
 				</tr>
@@ -101,9 +101,9 @@
 						</td>
 
 						<td class="actions">
-							<?php echo $this->Html->link(__('Edit'), array("controller" => "hotelprices", 'action' => 'edit', $hotelprice['id'])); ?>
+							<?php echo $this->Html->link(__('Modifier'), array("controller" => "hotelprices", 'action' => 'edit', $hotelprice['id'])); ?>
 							/
-							<?php echo $this->Form->postLink(__('Delete'), array("controller" => "hotelprices",'action' => 'delete', $hotelprice['id']), array('confirm' => __('Are you sure you want to delete # %s?', $hotelprice['id']))); ?>
+							<?php echo $this->Form->postLink(__('Supprimer'), array("controller" => "hotelprices",'action' => 'delete', $hotelprice['id']), array('confirm' => __('Supprimer cet élément (#%s) ? Cette action est définitive.', $hotelprice['id']))); ?>
 						</td>
 					</tr>
 				<?php endforeach; ?>

@@ -24,13 +24,13 @@
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Date Debut'); ?></label>
+		<label><?php echo __('Date de début'); ?></label>
 		<span><?php echo h($hotelprice['Hotelprice']['date_debut']); ?></span>
 	</div>
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Date Fin'); ?></label>
+		<label><?php echo __('Date de fin'); ?></label>
 		<span><?php echo h($hotelprice['Hotelprice']['date_fin']); ?></span>
 	</div>
 </div>
@@ -42,7 +42,7 @@
 </div>
 <div class="col-md-3">
 	<div class="info">
-		<label><?php echo __('Created'); ?></label>
+		<label><?php echo __('Créé le'); ?></label>
 		<span><?php echo h($hotelprice['Hotelprice']['created']); ?></span>
 	</div>
 </div>

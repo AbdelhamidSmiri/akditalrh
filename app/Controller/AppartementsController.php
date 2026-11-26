@@ -89,7 +89,10 @@ class AppartementsController extends AppController
 				'sexe' => $sexe,
 				'capacite' => $cap,
 				'ocupants' => $nb_ocupants,
-				'places_dispo' => $dispo
+				'places_dispo' => $dispo,
+				// presentation only: address and first stored photo for the cards
+				'adresse' => $a['Appartement']['adresse'],
+				'image' => (function ($raw) { $l = json_decode((string)$raw, true); $l = is_array($l) ? array_values(array_filter($l, 'is_string')) : array(); return $l ? $l[0] : null; })($a['Appartement']['images']),
 			];
 
 			$global['total_appartements']++;
@@ -145,24 +148,20 @@ class AppartementsController extends AppController
 			$images = $this->request->data['Appartement']['images'];
 			$outils = new OutilsController;
 			$uploadedImage = $outils->uploadFiles('appartements', $images);
-			$this->request->data['Appartement']['images'] = json_encode($images);
+			// Store the saved file names (was: the raw upload arrays, which could never be displayed)
+			$this->request->data['Appartement']['images'] = json_encode(array_values($uploadedImage));
 
 			$this->Appartement->create();
 			if ($this->Appartement->save($this->request->data)) {
 				$this->Session->setFlash(
-					'Appartement a été ajoutée avec succès.',
+					'L’appartement a été ajouté.',
 					'Flash/success',
 					array(),
 					'success'
 				);
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Session->setFlash(
-					"Appartement n'a pas été ajoutée.",
-					'Flash/success',
-					array(),
-					'success'
-				);
+				$this->Flash->error(__('L’appartement n’a pas été ajouté. Vérifiez les champs et réessayez.'));
 			}
 		}
 		$villes = $this->Appartement->Ville->find('list');
@@ -193,7 +192,10 @@ class AppartementsController extends AppController
 				$images = $this->request->data['Appartement']['images'];
 				$outils = new OutilsController;
 				$uploadedImage = $outils->uploadFiles('appartements', $images);
-				$this->request->data['Appartement']['images'] = json_encode($images);
+				// Keep the photos already stored and add the new ones (file names only)
+				$existing = json_decode((string)$appt['Appartement']['images'], true);
+				$existing = is_array($existing) ? array_values(array_filter($existing, 'is_string')) : array();
+				$this->request->data['Appartement']['images'] = json_encode(array_values(array_merge($existing, $uploadedImage)));
 			} else {
 				// Keep existing images if no new ones uploaded
 				unset($this->request->data['Appartement']['images']);
@@ -201,20 +203,14 @@ class AppartementsController extends AppController
 
 			if ($this->Appartement->save($this->request->data)) {
 				$this->Session->setFlash(
-					'Appartement a été modifiée avec succès.',
+					'Les modifications ont été enregistrées.',
 					'Flash/success',
 					array(),
 					'success'
 				);
 				return $this->redirect(array('action' => 'index'));
 			} else {
-				$this->Session->setFlash(
-					"Appartement n'a  pas été modifiée .",
-					'Flash/success',
-					array(),
-					'success'
-				);
-				$this->Flash->error(__('The appartement could not be saved. Please, try again.'));
+				$this->Flash->error(__('L’enregistrement a échoué. Vérifiez les champs et réessayez.'));
 			}
 		} else {
 			$this->request->data = $this->Appartement->findById($id);
@@ -236,20 +232,20 @@ class AppartementsController extends AppController
 			throw new NotFoundException(__('Invalid appartement'));
 		}
 		$this->request->allowMethod('post', 'delete');
+		// Read the photo list first: the files are removed only once the row is gone.
+		$images = json_decode((string)$this->Appartement->field('images', array('Appartement.id' => $id)), true);
+		$images = is_array($images) ? array_filter($images, 'is_string') : array();
 		if ($this->Appartement->delete($id)) {
-			$this->Session->setFlash(
-				'Appartement a été supprimé avec succès.',
-				'Flash/success',
-				array(),
-				'success'
-			);
+			App::uses('FileStorage', 'Lib');
+			foreach ($images as $name) {
+				$path = FileStorage::path('appartements', $name); // sanitised; null when missing
+				if ($path && is_file($path)) {
+					@unlink($path);
+				}
+			}
+			$this->Session->setFlash('L’appartement a été supprimé.', 'Flash/success', array(), 'success');
 		} else {
-			$this->Session->setFlash(
-				"Appartement n'a pas été supprimé.",
-				'Flash/success',
-				array(),
-				'success'
-			);
+			$this->Flash->error(__('La suppression a échoué. Réessayez.'));
 		}
 		return $this->redirect(array('action' => 'index'));
 	}
@@ -266,15 +262,23 @@ class AppartementsController extends AppController
 	{
 		$this->request->allowMethod('post');
 		$appt = $this->Appartement->findById($id);
-		$images = explode(';', $appt['Appartement']['images']);
-		$imageName = isset($images[$num]) ? $images[$num] : null;
-		if ($imageName) {
+		if (empty($appt)) {
+			throw new NotFoundException(__('Invalid appartement'));
+		}
+		// images is a JSON list of stored file names
+		$images = json_decode((string)$appt['Appartement']['images'], true);
+		$images = is_array($images) ? array_values(array_filter($images, 'is_string')) : array();
+		$num = (int)$num;
+		if (isset($images[$num])) {
+			App::uses('FileStorage', 'Lib');
+			$path = FileStorage::path('appartements', $images[$num]);
+			if ($path && is_file($path)) {
+				@unlink($path);
+			}
 			unset($images[$num]);
-			unlink($images[$num]);
-			// Re-index and save updated images
-			$updatedImages = implode(';', $images);
 			$this->Appartement->id = $id;
-			$this->Appartement->saveField('images', $updatedImages);
+			$this->Appartement->saveField('images', json_encode(array_values($images)));
+			$this->Session->setFlash('La photo a été supprimée.', 'Flash/success', array(), 'success');
 		}
 
 		return $this->redirect(array('action' => 'edit', $id));

@@ -120,9 +120,9 @@
 					</div>
 					<div class="actions text-end">
 
-						<?php echo $this->Html->link(__('View'), array('action' => 'view', $chambre['Chambre']['id'])); ?> /
-						<?php echo $this->Html->link(__('Edit'), array('action' => 'edit', $chambre['Chambre']['id'])); ?> /
-						<?php echo $this->Form->postLink(__('Delete'), array('action' => 'delete', $chambre['Chambre']['id']), array('confirm' => __('Are you sure you want to delete # %s?', $hotel['Chambre']['id']))); ?>
+						<?php echo $this->Html->link(__('Voir'), array('action' => 'view', $chambre['Chambre']['id'])); ?> /
+						<?php echo $this->Html->link(__('Modifier'), array('action' => 'edit', $chambre['Chambre']['id'])); ?> /
+						<?php echo $this->Form->postLink(__('Supprimer'), array('action' => 'delete', $chambre['Chambre']['id']), array('confirm' => __('Supprimer cet élément (#%s) ? Cette action est définitive.', $hotel['Chambre']['id']))); ?>
 
 					</div>
 				</div>

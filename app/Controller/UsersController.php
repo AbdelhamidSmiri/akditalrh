@@ -16,7 +16,7 @@ class UsersController extends AppController
 	public function beforeFilter()
 	{
 		parent::beforeFilter();
-		$this->Auth->allow('login');
+		$this->Auth->allow('login', 'google_login', 'google_callback');
 	}
 
 	public function isAuthorized($user)
@@ -373,57 +373,7 @@ class UsersController extends AppController
 			if ($this->Auth->login()) {
 				LoginThrottle::clear($username);
 				$this->_upgradeLegacyPasswordIfNeeded();
-
-				// Reload auth user fields including MFA flags
-				$fresh = $this->User->find('first', array(
-					'conditions' => array('User.id' => $this->Auth->user('id')),
-					'contain' => false,
-					'recursive' => 0,
-				));
-				if (!empty($fresh['User'])) {
-					$userData = $fresh['User'];
-					if (!empty($fresh['Role'])) {
-						$userData['Role'] = $fresh['Role'];
-					}
-					$this->Session->write('Auth.User', $userData);
-				}
-
-				if (!empty($fresh['User']['totp_enabled'])) {
-					$this->Session->delete('Auth.mfa_verified');
-					AuditLog::write('login_password_ok_mfa_required');
-					return $this->redirect(array('action' => 'mfa_verify'));
-				}
-
-				if ($this->isMfaRequiredForCurrentUser()) {
-					AuditLog::write('login_password_ok_mfa_enrollment_required');
-					$this->Session->setFlash(
-						'La double authentification (MFA) est obligatoire. Veuillez l’activer pour continuer.',
-						'Flash/error',
-						array(),
-						'error'
-					);
-					return $this->redirect(array('action' => 'mfa_setup'));
-				}
-
-				$this->Session->write('Auth.mfa_verified', true);
-				AuditLog::write('login_success');
-
-				$this->Session->setFlash(
-					'Bonjour ' . $this->Auth->user('nom') . ', vous êtes connecté avec succès.',
-					'Flash/success',
-					array(),
-					'success'
-				);
-				$role = AuthComponent::user('Role.role');
-				if ($role == "Admin") {
-					$this->Auth->redirectUrl(array('controller' => 'users', 'action' => 'index'));
-				} elseif ($role == "Agence") {
-					$this->Auth->redirectUrl(array('controller' => 'volreservations', 'action' => 'agence_index'));
-				} elseif ($role !== ' Admin' && $role !== 'Agence') {
-					$this->Auth->redirectUrl(array('controller' => 'volreservations', 'action' => 'agent_index'));
-				}
-
-				return $this->redirect($this->Auth->redirect());
+				return $this->_afterLogin('password');
 			} else {
 				LoginThrottle::hitFailure($username);
 				$this->Session->setFlash(
@@ -439,6 +389,160 @@ class UsersController extends AppController
 	/**
 	 * Re-hash legacy SHA1 passwords to bcrypt after a successful login.
 	 */
+	/**
+	 * Steps shared by every way of signing in, once Auth holds the user: reload the user with MFA flags,
+	 * then MFA code, MFA enrolment or the role's home page. Same rules for password and Google sign-in.
+	 * @param string $method 'password' | 'google' (audit log only)
+	 */
+	protected function _afterLogin($method)
+	{
+		// audit entries log the path only (the Google callback URL carries a one-time code)
+		$audit = array('url' => parse_url((string)env('REQUEST_URI'), PHP_URL_PATH));
+		$fresh = $this->User->find('first', array(
+			'conditions' => array('User.id' => $this->Auth->user('id')),
+			'contain' => false,
+			'recursive' => 0,
+		));
+		if (!empty($fresh['User'])) {
+			$userData = $fresh['User'];
+			if (!empty($fresh['Role'])) {
+				$userData['Role'] = $fresh['Role'];
+			}
+			$this->Session->write('Auth.User', $userData);
+		}
+
+		if (!empty($fresh['User']['totp_enabled'])) {
+			$this->Session->delete('Auth.mfa_verified');
+			AuditLog::write('login_' . $method . '_ok_mfa_required', $audit);
+			return $this->redirect(array('action' => 'mfa_verify'));
+		}
+
+		if ($this->isMfaRequiredForCurrentUser()) {
+			AuditLog::write('login_' . $method . '_ok_mfa_enrollment_required', $audit);
+			$this->Session->setFlash(
+				'La double authentification (MFA) est obligatoire. Veuillez l’activer pour continuer.',
+				'Flash/error',
+				array(),
+				'error'
+			);
+			return $this->redirect(array('action' => 'mfa_setup'));
+		}
+
+		$this->Session->write('Auth.mfa_verified', true);
+		AuditLog::write($method === 'password' ? 'login_success' : 'login_' . $method . '_success', $audit);
+
+		$this->Session->setFlash(
+			'Bonjour ' . $this->Auth->user('nom') . ', vous êtes connecté avec succès.',
+			'Flash/success',
+			array(),
+			'success'
+		);
+		$role = AuthComponent::user('Role.role');
+		if ($role == "Admin") {
+			$this->Auth->redirectUrl(array('controller' => 'users', 'action' => 'index'));
+		} elseif ($role == "Agence") {
+			$this->Auth->redirectUrl(array('controller' => 'volreservations', 'action' => 'agence_index'));
+		} elseif ($role !== ' Admin' && $role !== 'Agence') {
+			$this->Auth->redirectUrl(array('controller' => 'users', 'action' => 'dashboard'));
+		}
+
+		return $this->redirect($this->Auth->redirect());
+	}
+
+	/**
+	 * "Se connecter avec Google", step 1: send the browser to Google's account chooser.
+	 * A random state (CSRF) and nonce are kept in the session for the callback.
+	 */
+	public function google_login()
+	{
+		App::uses('GoogleSignIn', 'Lib');
+		if ($this->Auth->user()) {
+			return $this->redirect($this->Auth->loginRedirect);
+		}
+		if (!GoogleSignIn::enabled()) {
+			$this->Session->setFlash('La connexion avec Google n’est pas configurée.', 'Flash/error', array(), 'error');
+			return $this->redirect(array('action' => 'login'));
+		}
+		$state = GoogleSignIn::randomToken();
+		$nonce = GoogleSignIn::randomToken();
+		$this->Session->write('GoogleSignIn', array('state' => $state, 'nonce' => $nonce, 'at' => time()));
+		return $this->redirect(GoogleSignIn::authorizationUrl($state, $nonce));
+	}
+
+	/**
+	 * Step 2: Google sends the browser back here with ?code=…&state=…
+	 * Only an existing MFA account whose login (username) is the Google address can sign in;
+	 * no account is created. MFA then applies exactly as for a password sign-in.
+	 */
+	public function google_callback()
+	{
+		App::uses('GoogleSignIn', 'Lib');
+		$this->autoRender = false;
+		if ($this->Auth->user()) {
+			return $this->redirect($this->Auth->loginRedirect);
+		}
+		$fail = function ($message, $event, $context = array()) {
+			// log the path only: the query string carries Google's one-time code
+			$context['url'] = parse_url((string)env('REQUEST_URI'), PHP_URL_PATH);
+			AuditLog::write($event, $context);
+			$this->Session->setFlash($message, 'Flash/error', array(), 'error');
+			return $this->redirect(array('action' => 'login'));
+		};
+
+		$pending = $this->Session->read('GoogleSignIn');
+		$this->Session->delete('GoogleSignIn'); // one use only
+		$query = $this->request->query;
+		$state = isset($query['state']) ? (string)$query['state'] : '';
+
+		if (empty($pending['state']) || $state === '' || !hash_equals((string)$pending['state'], $state)
+			|| time() - (int)$pending['at'] > 600) {
+			return $fail('La connexion avec Google a expiré. Réessayez.', 'login_google_bad_state');
+		}
+		if (!empty($query['error'])) {
+			return $fail('Connexion avec Google annulée.', 'login_google_cancelled', array('error' => (string)$query['error']));
+		}
+		if (empty($query['code']) || !is_string($query['code'])) {
+			return $fail('La connexion avec Google a échoué. Réessayez.', 'login_google_no_code');
+		}
+
+		try {
+			$claims = GoogleSignIn::claimsFromCode($query['code'], $pending['nonce']);
+		} catch (RuntimeException $e) {
+			return $fail('La connexion avec Google a échoué. Réessayez ou utilisez votre mot de passe.', 'login_google_failed', array('reason' => $e->getMessage()));
+		}
+		$email = $claims['email'];
+
+		if (!GoogleSignIn::domainAllowed($email)) {
+			return $fail('Utilisez votre adresse Google professionnelle Akdital.', 'login_google_domain_refused', array('email' => $email));
+		}
+		if (LoginThrottle::isBlocked($email)) {
+			return $fail('Trop de tentatives. Réessayez dans quelques minutes.', 'login_google_throttled', array('email' => $email));
+		}
+
+		$user = $this->User->find('first', array(
+			'conditions' => array('LOWER(User.username)' => $email),
+			'recursive' => 0,
+		));
+		if (empty($user['User'])) {
+			LoginThrottle::hitFailure($email);
+			return $fail(
+				'Aucun compte MGR n’est associé à ' . $email . '. Contactez les Moyens généraux pour qu’il soit créé.',
+				'login_google_unknown_account',
+				array('email' => $email)
+			);
+		}
+
+		$userData = $user['User'];
+		if (!empty($user['Role'])) {
+			$userData['Role'] = $user['Role'];
+		}
+		if (!$this->Auth->login($userData)) {
+			return $fail('La connexion avec Google a échoué. Réessayez.', 'login_google_auth_failed', array('email' => $email));
+		}
+		LoginThrottle::clear($email);
+		return $this->_afterLogin('google');
+	}
+
 	protected function _upgradeLegacyPasswordIfNeeded()
 	{
 		if (empty($this->request->data['User']['password'])) {
@@ -509,7 +613,7 @@ class UsersController extends AppController
 				if ($role === 'Agence') {
 					return $this->redirect(array('controller' => 'volreservations', 'action' => 'agence_index'));
 				}
-				return $this->redirect(array('controller' => 'volreservations', 'action' => 'agent_index'));
+				return $this->redirect(array('controller' => 'users', 'action' => 'dashboard'));
 			}
 			AuditLog::write('mfa_failed');
 			$this->Session->setFlash(
@@ -538,9 +642,8 @@ class UsersController extends AppController
 
 		$username = AuthComponent::user('username');
 		$otpauth = Totp::provisioningUri($secret, $username);
-		$qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' . rawurlencode($otpauth);
-
-		$this->set(compact('secret', 'otpauth', 'qrUrl', 'title_for_layout', 'pageSubtitle'));
+		// The QR code is rendered in the browser from $otpauth (dist/qr.min.js); the secret is never sent to a third party.
+		$this->set(compact('secret', 'otpauth', 'title_for_layout', 'pageSubtitle'));
 	}
 
 	/**

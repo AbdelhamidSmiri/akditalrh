@@ -19,6 +19,17 @@ class User extends AppModel
 				'rule' => 'notBlank',
 				'message' => 'Le nom d\'utilisateur est requis.',
 			),
+			'unique' => array(
+				'rule' => 'isUnique',
+				'message' => 'Cet identifiant est déjà utilisé par un autre compte.',
+			),
+		),
+		'role_id' => array(
+			'chosen' => array(
+				'rule' => 'naturalNumber',
+				'message' => 'Choisissez un rôle.',
+				'allowEmpty' => false,
+			),
 		),
 		'password' => array(
 			'notBlankOnCreate' => array(
@@ -50,6 +61,11 @@ class User extends AppModel
 
 	public function beforeSave($options = array())
 	{
+		// users.site_id is NOT NULL without a default and no form sends it: a MySQL server in strict mode
+		// refuses the INSERT (error 1364, page 500). Store 0 ("no site"), as non-strict servers already do.
+		if (empty($this->id) && empty($this->data[$this->alias]['id']) && !isset($this->data[$this->alias]['site_id'])) {
+			$this->data[$this->alias]['site_id'] = 0;
+		}
 		if (!empty($this->data[$this->alias]['password'])) {
 			$hasher = new MigratingPasswordHasher();
 			$this->data[$this->alias]['password'] = $hasher->hash(

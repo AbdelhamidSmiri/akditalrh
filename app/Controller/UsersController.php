@@ -223,7 +223,14 @@ class UsersController extends AppController
 
 		if ($this->request->is('post')) {
 			$this->User->create();
-			if ($this->User->save($this->request->data)) {
+			try {
+				$saved = $this->User->save($this->request->data);
+			} catch (PDOException $e) {
+				// A database refusal (strict SQL mode, column too long…) becomes a message, not a page 500.
+				CakeLog::write('error', 'users/add save failed: ' . $e->getMessage());
+				$saved = false;
+			}
+			if ($saved) {
 				$this->Flash->success('L\'utilisateur a été enregistré avec succès.');
 				return $this->redirect(array('action' => 'index'));
 			} else {

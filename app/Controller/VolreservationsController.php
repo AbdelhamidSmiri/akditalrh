@@ -103,19 +103,27 @@ class VolreservationsController extends AppController
 		$pageSubtitle = "Complétez les informations nécessaires pour valider la demande de billet d’avion.";
 		if ($this->request->is('post')) {
 			$input = isset($this->request->data['Volreservation']) ? $this->request->data['Volreservation'] : array();
-			$aller = $this->uploadFiles('volreservations', isset($input['file_aller']) ? $input['file_aller'] : array());
-			$retour = $this->uploadFiles('volreservations', isset($input['file_retour']) ? $input['file_retour'] : array());
+			$allerIn = isset($input['file_aller']) ? $input['file_aller'] : array();
+			$retourIn = isset($input['file_retour']) ? $input['file_retour'] : array();
 			$docsIn = isset($input['documents']) ? $input['documents'] : array();
+			$aller = $this->uploadFiles('volreservations', $allerIn);
+			$retour = $this->uploadFiles('volreservations', $retourIn);
 			$docs = $this->uploadFiles('volreservations', $docsIn);
+			$stored = array_merge($aller, $retour, $docs);
+			$rejected = $this->_uploadRejected($allerIn, $aller)
+				|| $this->_uploadRejected($retourIn, $retour)
+				|| $this->_uploadRejected($docsIn, $docs);
 
-			// A missing or rejected ticket file used to be saved as [] while etat became Validé,
-			// so the detail page showed "Aucun document joint" on a validated request.
-			if (!$aller || !$retour || $this->_uploadRejected($docsIn, $docs)) {
-				foreach (array_merge($aller, $retour, $docs) as $name) {
+			// One ticket file is enough (aller, retour, or another document). A rejected file must not
+			// leave the request Validé with an empty list.
+			if ($rejected || !$stored) {
+				foreach ($stored as $name) {
 					FileStorage::delete('volreservations', $name);
 				}
 				$this->Session->setFlash(
-					'Le billet n’a pas été émis. Ajoutez le billet aller et le billet retour en JPG, PNG ou PDF (10 Mo maximum).',
+					$rejected
+						? 'Le billet n’a pas été émis. Le fichier doit être un JPG, PNG ou PDF de 10 Mo maximum.'
+						: 'Le billet n’a pas été émis. Ajoutez au moins un billet (JPG, PNG ou PDF, 10 Mo maximum).',
 					'Flash/error',
 					array(),
 					'error'
@@ -316,7 +324,9 @@ de la demande";
 		$attempted = 0;
 		foreach ($this->_fileEntries($files) as $file) {
 			$error = isset($file['error']) ? (int)$file['error'] : UPLOAD_ERR_NO_FILE;
-			if ($error === UPLOAD_ERR_NO_FILE) {
+			$name = isset($file['name']) ? (string)$file['name'] : '';
+			$tmp = isset($file['tmp_name']) ? (string)$file['tmp_name'] : '';
+			if ($error === UPLOAD_ERR_NO_FILE || ($name === '' && $tmp === '')) {
 				continue;
 			}
 			$attempted++;

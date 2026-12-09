@@ -2,7 +2,7 @@
 /**
  * Agence: émettre le billet. 2-step flow (Billet → Transfert & documents) beside the request summary.
  * Field names unchanged; VolreservationsController::agence_valide() is untouched.
- * Required, as before: réponse, n° de vol, prix, billet aller, billet retour; every transfer field when a transfer was requested.
+ * Required: réponse, n° de vol, prix, and at least the outbound ticket. Return ticket is optional. Every transfer field is required when a transfer was requested.
  */
 $v = $vol['Volreservation'];
 $transfer = (string)$v['transfer'] === '1';
@@ -70,8 +70,8 @@ $upload = function ($name, $id, $title, $hint, $required = true) use ($alert) {
 					</div>
 				</div>
 				<div class="ui-grid-2">
-					<?php echo $upload('file_aller', 'is-out', 'Billet aller', 'PDF ou photo'); ?>
-					<?php echo $upload('file_retour', 'is-back', 'Billet retour', 'PDF ou photo'); ?>
+					<?php echo $upload('file_aller', 'is-out', 'Billet aller', 'PDF ou photo. Un seul fichier suffit.'); ?>
+					<?php echo $upload('file_retour', 'is-back', 'Billet retour', 'PDF ou photo, ou le même fichier', false); ?>
 				</div>
 			</div>
 			<div class="ui-panel__foot">

@@ -231,7 +231,12 @@ function wireFlows(root = document) {
     const hooks = () => window.MgrFlowHooks[form.id] || {};
 
     const show = (i, quiet = false) => {
-      panels.forEach((p, n) => { p.hidden = n !== i; p.classList.toggle('is-entering', n === i); });
+      panels.forEach((p, n) => {
+        // Keep the hidden attribute off: a file chosen on a previous step must still be submitted.
+        p.hidden = false;
+        p.style.display = n === i ? '' : 'none';
+        p.classList.toggle('is-entering', n === i);
+      });
       steps.forEach((s, n) => {
         s.classList.toggle('is-done', n < i);
         if (n === i) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current');

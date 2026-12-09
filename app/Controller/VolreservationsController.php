@@ -102,12 +102,33 @@ class VolreservationsController extends AppController
 		$title_for_layout = "Valider et émettre le billet";
 		$pageSubtitle = "Complétez les informations nécessaires pour valider la demande de billet d’avion.";
 		if ($this->request->is('post')) {
+			$input = isset($this->request->data['Volreservation']) ? $this->request->data['Volreservation'] : array();
+			$aller = $this->uploadFiles('volreservations', isset($input['file_aller']) ? $input['file_aller'] : array());
+			$retour = $this->uploadFiles('volreservations', isset($input['file_retour']) ? $input['file_retour'] : array());
+			$docsIn = isset($input['documents']) ? $input['documents'] : array();
+			$docs = $this->uploadFiles('volreservations', $docsIn);
+
+			// A missing or rejected ticket file used to be saved as [] while etat became Validé,
+			// so the detail page showed "Aucun document joint" on a validated request.
+			if (!$aller || !$retour || $this->_uploadRejected($docsIn, $docs)) {
+				foreach (array_merge($aller, $retour, $docs) as $name) {
+					FileStorage::delete('volreservations', $name);
+				}
+				$this->Session->setFlash(
+					'Le billet n’a pas été émis. Ajoutez le billet aller et le billet retour en JPG, PNG ou PDF (10 Mo maximum).',
+					'Flash/error',
+					array(),
+					'error'
+				);
+				return $this->redirect(array('action' => 'agence_valide', $token));
+			}
+
 			$this->Volreservation->id = $id;
 			$this->request->data['Volreservation']['date_reponse'] = date("Y-m-d H:i:s");
 			$this->request->data['Volreservation']['etat'] = "Validé";
-			$this->request->data['Volreservation']['file_aller'] = json_encode($this->uploadFiles('volreservations', $this->request->data['Volreservation']['file_aller']));
-			$this->request->data['Volreservation']['file_retour'] = json_encode($this->uploadFiles('volreservations', $this->request->data['Volreservation']['file_retour']));
-			$this->request->data['Volreservation']['documents'] = json_encode($this->uploadFiles('volreservations',  $this->request->data['Volreservation']['documents']));
+			$this->request->data['Volreservation']['file_aller'] = json_encode($aller);
+			$this->request->data['Volreservation']['file_retour'] = json_encode($retour);
+			$this->request->data['Volreservation']['documents'] = json_encode($docs);
 			$this->Volreservation->save($this->request->data);
 			$this->Session->setFlash(
 				'La réservation a été validée.',
@@ -284,6 +305,50 @@ de la demande";
 	{
 		App::uses('FileStorage', 'Lib');
 		return FileStorage::storeUploadedMany($folder, $files);
+	}
+
+	/**
+	 * True when the user sent a file that was not stored (wrong type, too large, or a failed upload).
+	 * An empty optional field is not a rejection.
+	 */
+	protected function _uploadRejected($files, array $saved)
+	{
+		$attempted = 0;
+		foreach ($this->_fileEntries($files) as $file) {
+			$error = isset($file['error']) ? (int)$file['error'] : UPLOAD_ERR_NO_FILE;
+			if ($error === UPLOAD_ERR_NO_FILE) {
+				continue;
+			}
+			$attempted++;
+		}
+		return $attempted > count($saved);
+	}
+
+	protected function _fileEntries($files)
+	{
+		if (!is_array($files)) {
+			return array();
+		}
+		if (isset($files['name']) && !is_array($files['name'])) {
+			return array($files);
+		}
+		if (isset($files['name']) && is_array($files['name'])) {
+			$entries = array();
+			foreach ($files['name'] as $i => $name) {
+				$entries[] = array(
+					'name' => $name,
+					'error' => isset($files['error'][$i]) ? $files['error'][$i] : UPLOAD_ERR_NO_FILE,
+				);
+			}
+			return $entries;
+		}
+		$entries = array();
+		foreach ($files as $file) {
+			if (is_array($file)) {
+				$entries[] = $file;
+			}
+		}
+		return $entries;
 	}
 
 	/**

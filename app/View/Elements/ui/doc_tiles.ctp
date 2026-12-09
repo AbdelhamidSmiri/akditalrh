@@ -3,6 +3,7 @@
  * Uploaded files as tiles. Images open in the in-page viewer, PDFs in a new tab.
  * Params: folder (storage folder), groups (label => JSON string or array of stored file names)
  */
+$empty = isset($empty) ? $empty : 'Aucun document joint.';
 $tiles = array();
 foreach ($groups as $label => $raw) {
 	$files = is_array($raw) ? $raw : json_decode((string)$raw, true);
@@ -16,7 +17,7 @@ foreach ($groups as $label => $raw) {
 }
 ?>
 <?php if (empty($tiles)): ?>
-	<p class="ui-docs__empty">Aucun document joint.</p>
+	<p class="ui-docs__empty"><?php echo h($empty); ?></p>
 <?php else: ?>
 	<div class="ui-docs">
 		<?php foreach ($tiles as $t):

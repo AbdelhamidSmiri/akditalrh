@@ -67,7 +67,7 @@ if ($canDecide) {
 
 		<section class="ui-module" aria-labelledby="m-tickets">
 			<div class="ui-module__head"><h2 class="ui-module__tab" id="m-tickets"><span class="ui-module__count"><?php echo $this->Icon->svg('ticket'); ?></span>Billets et documents de voyage</h2></div>
-			<?php echo $this->element('ui/doc_tiles', array('folder' => 'volreservations', 'groups' => array(
+			<?php echo $this->element('ui/doc_tiles', array('folder' => 'volreservations', 'empty' => 'Aucun billet joint.', 'groups' => array(
 				'Billet aller' => $v['file_aller'] ?? '', 'Billet retour' => $v['file_retour'] ?? '', 'Document' => $v['documents'] ?? '',
 			))); ?>
 		</section>
@@ -92,7 +92,7 @@ if ($canDecide) {
 
 		<section class="ui-module" aria-labelledby="m-docs">
 			<div class="ui-module__head"><h2 class="ui-module__tab" id="m-docs"><span class="ui-module__count"><?php echo $this->Icon->svg('shield'); ?></span>Pièces justificatives</h2></div>
-			<?php echo $this->element('ui/doc_tiles', array('folder' => 'volreservations', 'groups' => array(
+			<?php echo $this->element('ui/doc_tiles', array('folder' => 'volreservations', 'empty' => 'Aucune pièce justificative jointe.', 'groups' => array(
 				'Ordre de mission' => $v['ordre_mission'] ?? '', 'CIN' => $v['cin'] ?? '', 'Passeport' => $v['passport'] ?? '',
 			))); ?>
 		</section>

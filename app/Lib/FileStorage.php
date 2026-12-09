@@ -37,14 +37,39 @@ class FileStorage
 		return WWW_ROOT . 'files' . DS;
 	}
 
+	/**
+	 * Private roots, first one that the web server can write to wins.
+	 * app/storage/files is deployed with the site and is often not writable;
+	 * app/tmp is, because Cake already stores cache and sessions there.
+	 */
+	protected static function roots()
+	{
+		$roots = array(self::root());
+		$tmp = defined('TMP') ? TMP : (defined('APP') ? APP . 'tmp' . DS : null);
+		if ($tmp) {
+			$roots[] = $tmp . 'files' . DS;
+		}
+		return $roots;
+	}
+
 	public static function directory($folder)
 	{
 		$folder = self::sanitizeFolder($folder);
-		$dir = self::root() . $folder . DS;
-		if (!is_dir($dir)) {
-			mkdir($dir, 0750, true);
+		$fallback = self::root() . $folder . DS;
+		foreach (self::roots() as $root) {
+			$dir = $root . $folder . DS;
+			if (!is_dir($dir)) {
+				@mkdir($dir, 0775, true);
+			}
+			if (is_dir($dir) && !is_writable($dir)) {
+				@chmod($dir, 0775);
+			}
+			if (is_dir($dir) && is_writable($dir)) {
+				return $dir;
+			}
+			$fallback = $dir;
 		}
-		return $dir;
+		return $fallback;
 	}
 
 	public static function path($folder, $filename)
@@ -55,9 +80,11 @@ class FileStorage
 			return null;
 		}
 
-		$primary = self::root() . $folder . DS . $filename;
-		if (is_file($primary)) {
-			return $primary;
+		foreach (self::roots() as $root) {
+			$candidate = $root . $folder . DS . $filename;
+			if (is_file($candidate)) {
+				return $candidate;
+			}
 		}
 
 		$legacy = self::legacyRoot() . $folder . DS . $filename;
@@ -113,18 +140,26 @@ class FileStorage
 		}
 
 		$name = bin2hex(random_bytes(16)) . '.' . $ext;
-		$dir = self::directory($folder);
-		if (!is_dir($dir) || !is_writable($dir)) {
-			return self::fail('store');
+		$folder = self::sanitizeFolder($folder);
+		foreach (self::roots() as $root) {
+			$dir = $root . $folder . DS;
+			if (!is_dir($dir)) {
+				@mkdir($dir, 0775, true);
+			}
+			if (!is_dir($dir) || !is_writable($dir)) {
+				@chmod($dir, 0775);
+			}
+			if (!is_dir($dir) || !is_writable($dir)) {
+				continue;
+			}
+			$target = $dir . $name;
+			if (@move_uploaded_file($file['tmp_name'], $target)) {
+				@chmod($target, 0644);
+				return $name;
+			}
 		}
-		$target = $dir . $name;
 
-		if (!move_uploaded_file($file['tmp_name'], $target)) {
-			return self::fail('store');
-		}
-
-		@chmod($target, 0640);
-		return $name;
+		return self::fail('store');
 	}
 
 	protected static function fail($code)

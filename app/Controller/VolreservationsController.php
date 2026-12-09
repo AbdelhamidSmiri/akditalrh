@@ -106,6 +106,8 @@ class VolreservationsController extends AppController
 			$allerIn = isset($input['file_aller']) ? $input['file_aller'] : array();
 			$retourIn = isset($input['file_retour']) ? $input['file_retour'] : array();
 			$docsIn = isset($input['documents']) ? $input['documents'] : array();
+			App::uses('FileStorage', 'Lib');
+			FileStorage::clearLastError();
 			$aller = $this->uploadFiles('volreservations', $allerIn);
 			$retour = $this->uploadFiles('volreservations', $retourIn);
 			$docs = $this->uploadFiles('volreservations', $docsIn);
@@ -120,14 +122,19 @@ class VolreservationsController extends AppController
 				foreach ($stored as $name) {
 					FileStorage::delete('volreservations', $name);
 				}
-				$this->Session->setFlash(
-					$rejected
-						? 'Le billet n’a pas été émis. Le fichier doit être un JPG, PNG ou PDF de 10 Mo maximum.'
-						: 'Le billet n’a pas été émis. Ajoutez au moins un billet (JPG, PNG ou PDF, 10 Mo maximum).',
-					'Flash/error',
-					array(),
-					'error'
-				);
+				$reason = FileStorage::lastError();
+				if ($reason === 'store') {
+					$message = 'Le billet n’a pas été émis. Le fichier est accepté, mais le serveur n’a pas pu l’enregistrer. Rendez le dossier app/storage/files accessible en écriture par le serveur web.';
+				} elseif ($reason === 'size') {
+					$message = 'Le billet n’a pas été émis. Le fichier dépasse la taille maximale autorisée.';
+				} elseif ($reason === 'upload') {
+					$message = 'Le billet n’a pas été émis. Le fichier n’a pas été reçu par le serveur. Réessayez.';
+				} elseif ($rejected) {
+					$message = 'Le billet n’a pas été émis. Le fichier doit être un JPG, PNG ou PDF de 10 Mo maximum.';
+				} else {
+					$message = 'Le billet n’a pas été émis. Ajoutez au moins un billet (JPG, PNG ou PDF, 10 Mo maximum).';
+				}
+				$this->Session->setFlash($message, 'Flash/error', array(), 'error');
 				return $this->redirect(array('action' => 'agence_valide', $token));
 			}
 

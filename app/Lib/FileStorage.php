@@ -9,12 +9,15 @@ class FileStorage
 
 	/** Extension => MIME types accepted after content inspection. */
 	protected static $allowedMimes = array(
-		'jpg' => array('image/jpeg'),
-		'jpeg' => array('image/jpeg'),
-		'png' => array('image/png'),
+		'jpg' => array('image/jpeg', 'image/jpg', 'image/pjpeg'),
+		'jpeg' => array('image/jpeg', 'image/jpg', 'image/pjpeg'),
+		'png' => array('image/png', 'image/x-png'),
 		'gif' => array('image/gif'),
-		'pdf' => array('application/pdf'),
+		'pdf' => array('application/pdf', 'application/x-pdf'),
 	);
+
+	/** Why the last real upload was refused: type, size, upload, or store. Empty slots do not set this. */
+	protected static $lastError = null;
 
 	const MAX_UPLOAD_BYTES = 10485760; // 10 MB
 
@@ -65,42 +68,74 @@ class FileStorage
 		return null;
 	}
 
+	public static function lastError()
+	{
+		return self::$lastError;
+	}
+
+	public static function clearLastError()
+	{
+		self::$lastError = null;
+	}
+
 	public static function storeUploaded($folder, $file)
 	{
-		if (!isset($file['error']) || (int)$file['error'] !== UPLOAD_ERR_OK) {
+		$error = isset($file['error']) ? (int)$file['error'] : UPLOAD_ERR_NO_FILE;
+		if ($error === UPLOAD_ERR_NO_FILE) {
 			return false;
 		}
+		if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+			return self::fail('size');
+		}
+		if ($error !== UPLOAD_ERR_OK) {
+			return self::fail('upload');
+		}
 		if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
-			return false;
+			return self::fail('upload');
 		}
 
 		if (!empty($file['size']) && (int)$file['size'] > self::MAX_UPLOAD_BYTES) {
-			return false;
+			return self::fail('size');
 		}
 
 		$ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 		if (!in_array($ext, self::$allowedExtensions, true)) {
-			return false;
+			return self::fail('type');
 		}
 
 		// Reject names carrying a second, executable-looking extension (foo.php.jpg)
 		if (self::hasSuspiciousExtension($file['name'])) {
-			return false;
+			return self::fail('type');
 		}
 
 		if (!self::contentMatchesExtension($file['tmp_name'], $ext)) {
-			return false;
+			return self::fail('type');
 		}
 
 		$name = bin2hex(random_bytes(16)) . '.' . $ext;
-		$target = self::directory($folder) . $name;
+		$dir = self::directory($folder);
+		if (!is_dir($dir) || !is_writable($dir)) {
+			return self::fail('store');
+		}
+		$target = $dir . $name;
 
 		if (!move_uploaded_file($file['tmp_name'], $target)) {
-			return false;
+			return self::fail('store');
 		}
 
 		@chmod($target, 0640);
 		return $name;
+	}
+
+	protected static function fail($code)
+	{
+		if (self::$lastError === null) {
+			self::$lastError = $code;
+		}
+		if ($code === 'store' || $code === 'upload') {
+			error_log('FileStorage upload failed: ' . $code);
+		}
+		return false;
 	}
 
 	public static function storeUploadedMany($folder, $files)
@@ -184,28 +219,64 @@ class FileStorage
 			return false;
 		}
 
+		$detected = self::detectMime($tmpPath);
+		if ($detected !== null && in_array($detected, self::$allowedMimes[$ext], true)) {
+			return true;
+		}
+
+		// Some servers report image/png as application/octet-stream. The file signature still decides.
+		return self::magicMatches($tmpPath, $ext);
+	}
+
+	protected static function detectMime($path)
+	{
 		$detected = null;
 		if (function_exists('finfo_open')) {
 			$finfo = finfo_open(FILEINFO_MIME_TYPE);
 			if ($finfo) {
-				$detected = finfo_file($finfo, $tmpPath);
-				finfo_close($finfo);
+				$raw = finfo_file($finfo, $path);
+				if (is_string($raw) && $raw !== '') {
+					$detected = $raw;
+				}
 			}
 		}
-
 		if ($detected === null && function_exists('mime_content_type')) {
-			$detected = mime_content_type($tmpPath);
-		}
-
-		// Without a MIME backend, fall back to an image sanity check for images.
-		if (!$detected) {
-			if ($ext === 'pdf') {
-				return true;
+			$raw = mime_content_type($path);
+			if (is_string($raw) && $raw !== '') {
+				$detected = $raw;
 			}
-			return (bool)@getimagesize($tmpPath);
 		}
+		if ($detected === null) {
+			return null;
+		}
+		$detected = strtolower(trim(strtok($detected, ';')));
+		$aliases = array(
+			'image/x-png' => 'image/png',
+			'image/pjpeg' => 'image/jpeg',
+			'image/jpg' => 'image/jpeg',
+		);
+		return isset($aliases[$detected]) ? $aliases[$detected] : $detected;
+	}
 
-		return in_array(strtolower($detected), self::$allowedMimes[$ext], true);
+	protected static function magicMatches($path, $ext)
+	{
+		$head = @file_get_contents($path, false, null, 0, 8);
+		if (!is_string($head) || $head === '') {
+			return false;
+		}
+		if ($ext === 'png') {
+			return strncmp($head, "\x89PNG\r\n\x1a\n", 8) === 0;
+		}
+		if ($ext === 'jpg' || $ext === 'jpeg') {
+			return strncmp($head, "\xFF\xD8\xFF", 3) === 0;
+		}
+		if ($ext === 'gif') {
+			return strncmp($head, 'GIF87a', 6) === 0 || strncmp($head, 'GIF89a', 6) === 0;
+		}
+		if ($ext === 'pdf') {
+			return strncmp($head, '%PDF-', 5) === 0;
+		}
+		return false;
 	}
 
 	public static function sanitizeFolder($folder)
